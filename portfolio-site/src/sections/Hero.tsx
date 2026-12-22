@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, ArrowRight, Download, TramFront } from 'lucide-react'
 import NcartTrain from '../components/NcartTrain'
+import { CONTACT } from '../content/profile'
 import { prefersReducedMotion } from '../utils/motion'
 
 const VIEWS = [
@@ -82,6 +83,8 @@ export default function Hero() {
           Backend engineer in Toronto, studying at Seneca.
           <br />
           Co-op at Ontario Public Service.
+          <br />
+          {CONTACT.availability.text}.
         </p>
         <div className="hero-x__actions">
           <a className="cta" href="#experience">

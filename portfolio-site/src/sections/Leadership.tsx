@@ -169,6 +169,13 @@ export default function Leadership() {
             <h3>Before this</h3>
             <p>{GDG_NOTE}</p>
           </div>
+          <ul>
+            {GDG.outcomes.map((o) => (
+              <li key={o.label}>
+                <b>{o.value}</b> {o.label}
+              </li>
+            ))}
+          </ul>
           <p className="before__links">
             <a href={GDG.outcomes[1].href} target="_blank" rel="noopener noreferrer">
               Beyond the Prompt, our AI workshop <ArrowUpRight size={17} aria-hidden />

@@ -86,7 +86,7 @@ export const PROFILE = {
 
 export const CONTACT = {
   email: 'bilalu4540@gmail.com',
-  availability: { text: "Open to Winter '27 internships", draft: true },
+  availability: { text: 'Available Summer 2027' },
   pitch: {
     text: "Hiring for a co-op, building something with a queue in it, or want to argue about the Phantom Liberty ending? My inbox is open.",
     draft: true,

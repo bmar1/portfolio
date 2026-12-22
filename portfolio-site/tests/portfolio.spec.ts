@@ -98,10 +98,21 @@ test('scrolling plays the workshop and stops on the group photo', async ({ page 
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+test('GDG shows its numbers', async ({ page }) => {
+  await open(page)
+  await expect(page.locator('.before li')).toHaveText(['120+ students', '3+ events'])
+})
+
 test('tabbing to a link in the group photo brings it into view', async ({ page }) => {
   await open(page, '/#leadership')
   await page.locator('#leadership').getByRole('link', { name: 'Meetup' }).focus()
   await expect(page.getByRole('button', { name: 'Everyone' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('availability shows in the hero and in contact', async ({ page }) => {
+  await open(page)
+  await expect(page.locator('#hero')).toContainText('Available Summer 2027')
+  await expect(page.locator('#contact')).toContainText('Available Summer 2027')
 })
 
 test('the terminal answers, and clears', async ({ page }) => {

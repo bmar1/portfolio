@@ -60,13 +60,13 @@ export const GROUPS: Group[] = [
     outcomes: [
       {
         value: '120+',
-        label: 'attendees a term',
+        label: 'students',
         href: 'https://gdg.community.dev/events/details/google-gdg-on-campus-seneca-polytechnic-toronto-canada-presents-meet-the-gdg-on-campus-info-session/',
         hrefLabel: 'Info session, 169 RSVPs',
       },
       {
         value: '3+',
-        label: 'technical workshops',
+        label: 'events',
         href: 'https://gdg.community.dev/events/details/google-gdg-on-campus-seneca-polytechnic-toronto-canada-presents-beyond-the-prompt-gdg-workshop/',
         hrefLabel: 'Beyond the Prompt workshop',
       },

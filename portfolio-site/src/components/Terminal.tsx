@@ -103,6 +103,7 @@ export default function Terminal() {
       <p className="term__line" aria-hidden>
         <b>$</b> contact bilal
       </p>
+      <p className="term__line">{CONTACT.availability.text}</p>
       <ul className="term__links">
         <li className="term__email">
           <span>email</span>
