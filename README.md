@@ -1,20 +1,12 @@
-# Bilal Umar — Portfolio
+# Bilal Umar, portfolio
 
-A stylish, **cyberpunk-inspired** single-page portfolio: immersive UI, sharp HUD-style sections, and a focus on craft—built to show how I think about product, systems, and polish.
+A one-page portfolio set in Night City. The train crosses the hero, follows my
+jobs across a district map, and pulls into the platform where the student groups
+I run are. Backend work first, Cyberpunk everywhere else.
 
----
+**Live:** [portfolio-phi-pied-51.vercel.app](https://portfolio-phi-pied-51.vercel.app)
 
-## Why this repo exists
-
-If you’re a **recruiter or hiring manager**, here’s the short version:
-
-- **Frontend:** React 18, TypeScript, Vite — modern tooling, typed components, fast iteration.
-- **Motion & feel:** Framer Motion, Lenis smooth scroll, custom CSS (no generic template look).
-- **Design:** Deliberate aesthetic—terminal motifs, layered panels, and a cohesive red / neon palette aligned with a strong personal brand.
-
----
-
-## Run it locally
+## Run it
 
 ```bash
 cd portfolio-site
@@ -22,29 +14,33 @@ npm install
 npm run dev
 ```
 
-Then open the URL Vite prints (usually `http://localhost:5173`).
-
 ```bash
-npm run build   # production build
-npm run preview # preview production build
+npm run build     # production build
+npm test          # browser tests (first time: npx playwright install chromium)
+npm run check     # command parser checks
+npm run lint
 ```
 
----
+`npx tsx scripts/shoot-main.ts <label>` saves a screenshot of every section
+while the dev server is running.
 
-## Live site
+## Where things are
 
+| Path | What |
+| --- | --- |
+| `portfolio-site/src/content` | Every fact, date, number, and link |
+| `portfolio-site/src/content/journey.ts` | The main page's own wording |
+| `portfolio-site/src/sections` | One file per section |
+| `portfolio-site/src/styles` | Main site styles |
+| `portfolio-site/src/experiences` | Older experiments, at `/lab` |
+| `DESIGN.md` | The design rules |
 
-**Repository:** [github.com/bmar1/portfolio](https://github.com/bmar1/portfolio)
-
----
+React 19, TypeScript, Vite, and Framer Motion.
 
 ## Contact
 
-Open to **full-time** and **contract** roles in frontend / full-stack engineering and technical leadership.
-
-- **GitHub:** [@bmar1](https://github.com/bmar1)
-- **Linkedin:** [@bmar](https://linkedin.com/in/bmar1)
+[LinkedIn](https://www.linkedin.com/in/bmar1) or [GitHub](https://github.com/bmar1).
 
 ---
 
-*Built with intent. Thanks for stopping by.*
+Fan-made and unofficial. Cyberpunk 2077 belongs to CD PROJEKT RED.
