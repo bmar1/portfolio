@@ -1,156 +1,127 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ArrowRight, Download } from 'lucide-react'
-import HudStrip from '../components/HudStrip'
-import { HERO_TAGLINE, PROFILE } from '../content/profile'
-import { jumpTo, resolveSector } from '../utils/commands'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { ArrowDown, ArrowRight, Download, TramFront } from 'lucide-react'
+import NcartTrain from '../components/NcartTrain'
+import { CONTACT } from '../content/profile'
+import { prefersReducedMotion } from '../utils/motion'
 
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0 },
-}
+const VIEWS = [
+  { name: 'City Center', src: '/assets/express/skyline-1920.webp' },
+  { name: 'Japantown', src: '/assets/express/japantown.webp' },
+  { name: 'Toronto', src: '/assets/express/toronto.webp' },
+]
 
-export default function Hero({ bootDone }: { bootDone: boolean }) {
+export default function Hero() {
   const ref = useRef<HTMLElement>(null)
-  const reduce = useReducedMotion() === true
+  const train = useRef<SVGSVGElement>(null)
+  const [view, setView] = useState(0)
+  const [ready, setReady] = useState(false)
+  const still = useReducedMotion() === true
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
-  })
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '15%'])
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const depart = useTransform(scrollYProgress, [0, 1], ['0%', still ? '0%' : '55%'])
+  const drift = useTransform(scrollYProgress, [0, 1], ['0%', still ? '0%' : '10%'])
 
-  const mx = useSpring(0, { stiffness: 60, damping: 16 })
-  const my = useSpring(0, { stiffness: 60, damping: 16 })
-
-  const onMove = (e: React.MouseEvent) => {
-    if (reduce) return
-    const rect = ref.current?.getBoundingClientRect()
-    if (!rect) return
-    mx.set(((e.clientX - rect.left) / rect.width - 0.5) * -16)
-    my.set(((e.clientY - rect.top) / rect.height - 0.5) * -10)
+  const pullIn = () => {
+    const car = train.current
+    if (!car || prefersReducedMotion()) return
+    car.getAnimations().forEach((a) => a.cancel())
+    car.animate([{ transform: 'translateX(-115%)' }, { transform: 'translateX(0)' }], {
+      duration: 2100,
+      easing: 'cubic-bezier(.23,1,.32,1)',
+    })
   }
 
-  const goTo = (name: string) => {
-    const sector = resolveSector(name)
-    if (sector) jumpTo(sector)
+  useEffect(() => {
+    pullIn()
+    // The other two views wait until the first one has had the connection.
+    const t = window.setTimeout(() => setReady(true), 2000)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  const ride = (next: number) => (e: MouseEvent) => {
+    setReady(true)
+    setView(next)
+    // detail is 0 for keyboard presses, which should not wait on a train.
+    if (e.detail) pullIn()
   }
 
   return (
-    <section
-      id="hero"
-      ref={ref}
-      onMouseMove={onMove}
-      className="hero gridlines scanlines relative flex min-h-screen flex-col overflow-hidden"
-    >
-      <motion.div className="photo-bed" style={{ y: bgY }} aria-hidden>
-        <img
-          src="/assets/hero-bg.jpg"
-          alt=""
-          fetchPriority="high"
-          style={{ filter: 'brightness(0.64) saturate(1.35) contrast(1.05)' }}
-        />
+    <section id="hero" ref={ref} className="hero-x" aria-label="Introduction">
+      <motion.div className="hero-x__views" style={{ y: drift }} aria-hidden>
+        <picture>
+          <source media="(max-width: 760px)" srcSet="/assets/express/skyline-1280.webp" />
+          <img src={VIEWS[0].src} alt="" width={1920} height={1080} />
+        </picture>
+        {ready &&
+          VIEWS.slice(1).map((v, i) => (
+            <img key={v.name} src={v.src} alt="" data-on={view === i + 1 || undefined} />
+          ))}
       </motion.div>
-      <div className="hero-wash" aria-hidden />
 
-      <div className="container relative z-10 flex flex-1 items-center">
-        <motion.div
-          className="hero-grid"
-          initial="hidden"
-          animate={bootDone ? 'show' : 'hidden'}
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
-          }}
-        >
-          <div className="hero-copy">
-            <motion.p variants={rise} className="hero-eyebrow t-mono">
-              <span aria-hidden>▷</span> ONLINE // TORONTO // OPEN FOR WINTER &apos;27
-            </motion.p>
-
-            <motion.h1
-              variants={{
-                hidden: { opacity: 0, scale: 1.04 },
-                show: { opacity: 1, scale: 1 },
-              }}
-              transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-              aria-label="Bilal Umar"
-            >
-              <motion.span
-                className="block"
-                style={{ x: reduce ? 0 : mx, y: reduce ? 0 : my }}
-              >
-                <img
-                  src="/name.jpg"
-                  alt="Bilal Umar"
-                  className={`wordmark ${reduce ? '' : 'wordmark-idle'}`}
-                  onError={(e) => {
-                    const img = e.currentTarget
-                    img.style.display = 'none'
-                    const fb = img.nextElementSibling as HTMLElement | null
-                    if (fb) fb.style.display = 'block'
-                  }}
-                />
-                <span
-                  className="t-hero"
-                  style={{
-                    display: 'none',
-                    fontSize: 'clamp(3rem, 12vw, 8rem)',
-                    color: 'var(--color-nc-yellow)',
-                    textShadow: '0 0 24px rgba(252,238,10,0.5)',
-                  }}
-                >
-                  Bilal Umar
-                </span>
-              </motion.span>
-            </motion.h1>
-
-            <motion.p variants={rise} className="hero-tagline">
-              {HERO_TAGLINE.lead}{' '}
-              <span>{HERO_TAGLINE.accent}</span>
-            </motion.p>
-
-            <motion.p variants={rise} className="hero-intro">
-              Software Developer Co-op at Ontario Public Service. Studying at
-              Seneca, building queues, APIs, and pipelines on the side.
-            </motion.p>
-
-            <motion.div variants={rise} className="flex flex-wrap gap-4">
-              <button type="button" onClick={() => goTo('projects')} className="btn btn-primary">
-                View work <ArrowRight size={16} aria-hidden />
-              </button>
-              <a
-                href="/assets/Bilal_Umar_Resume_SWE.pdf"
-                download="Bilal_Umar_SWE_Resume.pdf"
-                className="btn btn-ghost"
-              >
-                Resume <Download size={16} aria-hidden />
-              </a>
-            </motion.div>
-          </div>
-
-          <motion.button
-            type="button"
-            variants={rise}
-            onClick={() => goTo('about')}
-            className="cp-card hero-chip"
-          >
-            <img src={PROFILE.photo} alt="" width={200} height={200} className="hero-chip__photo" />
-            <span className="hero-chip__body">
-              <span className="hero-chip__live">
-                <span className="led led-online" aria-hidden /> Active gig
-              </span>
-              <span className="hero-chip__status">{PROFILE.status}</span>
-              <span className="hero-chip__cta">
-                Open profile <ArrowRight size={14} aria-hidden />
-              </span>
-            </span>
-          </motion.button>
+      <div className="viaduct" aria-hidden>
+        <motion.div className="viaduct__car" style={{ x: depart }}>
+          <NcartTrain ref={train} name={VIEWS[view].name === 'Toronto' ? '501 QUEEN' : 'NCART'} />
         </motion.div>
       </div>
 
-      <div className="relative z-10">
-        <HudStrip />
+      <div className="wrap hero-x__copy">
+        <h1>
+          <picture>
+            <source media="(max-width: 760px)" srcSet="/assets/express/wordmark-760.webp" />
+            <img
+              src="/assets/express/wordmark.webp"
+              alt="Bilal Umar"
+              width={1400}
+              height={700}
+              className="wordmark wordmark-idle"
+              fetchPriority="high"
+            />
+          </picture>
+        </h1>
+        <p>
+          Backend engineer in Toronto, studying at Seneca.
+          <br />
+          Co-op at Ontario Public Service.
+          <br />
+          {CONTACT.availability.text}.
+        </p>
+        <div className="hero-x__actions">
+          <a className="cta" href="#experience">
+            Experience <ArrowDown size={20} aria-hidden />
+          </a>
+          <a className="plain" href="/assets/Bilal_Umar_Resume_SWE.pdf" target="_blank" rel="noopener">
+            Resume <Download size={17} aria-hidden />
+          </a>
+        </div>
+      </div>
+
+      <div className="journey">
+        <span className="journey__name">
+          <TramFront size={20} aria-hidden />
+          <output>{VIEWS[view].name}</output>
+        </span>
+        <div className="journey__line" role="group" aria-label="City view">
+          {VIEWS.map((v, i) => (
+            <button
+              key={v.name}
+              type="button"
+              aria-label={`Show ${v.name}`}
+              aria-pressed={view === i}
+              onClick={ride(i)}
+            >
+              <i />
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="journey__next"
+          aria-label="Next city view"
+          onClick={ride((view + 1) % VIEWS.length)}
+        >
+          <ArrowRight size={20} aria-hidden />
+        </button>
       </div>
     </section>
   )

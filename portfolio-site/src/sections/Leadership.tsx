@@ -1,255 +1,198 @@
-import { useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
-import SectionBackdrop from '../components/SectionBackdrop'
-import SectionHeading from '../components/SectionHeading'
-import StationScene from '../components/StationScene'
-import { GROUPS, type Group } from '../content/leadership'
-import { nextTabIndex } from '../utils/tabKeys'
+import { useRef, useState, type ReactNode } from 'react'
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion'
+import { ArrowUpRight, Plus } from 'lucide-react'
+import Modal from '../components/Modal'
+import { GDG_NOTE, REEL, SPOTS, type Spot } from '../content/journey'
+import { GROUPS } from '../content/leadership'
+import { getScrollBehavior } from '../utils/motion'
+import '../styles/reel.css'
 
-/*
- * Vertical line map. Both lines leave the Seneca interchange at the top and
- * run side by side; AWS stops first, then its line ends and GDG carries on.
- */
-const TRACK_X: Record<string, number> = { aws: 36, gdg: 68 }
-const LABEL_X = 112
-const STEP = 82
-const FIRST_Y = 112
-const GAP_BETWEEN_LINES = 20
+const AWS = GROUPS.find((g) => g.id === 'aws')!
+const GDG = GROUPS.find((g) => g.id === 'gdg')!
 
-type Station =
-  | { kind: 'org'; group: Group; y: number }
-  | { kind: 'stop'; group: Group; y: number; index: number }
+const LAST = REEL.length - 1
+/** Scroll left over at the end, so the group photo stays put for a moment. */
+const HOLD = 0.4
+const LENGTH = LAST + HOLD
 
-function buildStations() {
-  const stations: Station[] = []
-  const ends: Record<string, number> = {}
-  let y = FIRST_Y
-  for (const g of GROUPS) {
-    stations.push({ kind: 'org', group: g, y })
-    y += STEP
-    g.outcomes.forEach((_, index) => {
-      stations.push({ kind: 'stop', group: g, y, index })
-      y += STEP
-    })
-    ends[g.id] = y - STEP + 30
-    y += GAP_BETWEEN_LINES
-  }
-  return { stations, ends, height: y }
+interface SceneProps {
+  index: number
+  position: MotionValue<number>
+  layout: string
+  children: ReactNode
 }
 
-const MAP = buildStations()
-const EASE = [0.65, 0, 0.35, 1] as const
-
-function LineMap({ selected, onPick }: { selected: string; onPick: (id: string) => void }) {
-  const reduce = useReducedMotion()
-  const reveal = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, x: -8 },
-          whileInView: { opacity: 1, x: 0 },
-          viewport: { once: true, amount: 0.3 },
-          transition: { duration: 0.35, delay },
-        }
+/** Each scene lies on top of the one before it and is wiped in by the scroll. */
+function Scene({ index, position, layout, children }: SceneProps) {
+  const still = useReducedMotion() === true
+  const hidden = useTransform(position, (p) => {
+    if (index === 0) return 0
+    const t = Math.min(1, Math.max(0, (p - (index - 0.7)) / 0.55))
+    return still ? (t < 0.5 ? 100 : 0) : (1 - t) * 100
+  })
+  const clipPath = useTransform(hidden, (h) => `inset(0 0 0 ${h}%)`)
+  const x = useTransform(hidden, (h) => `${h}%`)
+  const opacity = useTransform(hidden, (h) => (h > 0 && h < 100 ? 1 : 0))
 
   return (
-    <svg
-      viewBox={`0 0 420 ${MAP.height}`}
-      className="transit-map"
-      aria-label="Line map: the AWS and GDG lines both leave Seneca Polytechnic. Stations link out."
-    >
-      {GROUPS.map((g, i) => {
-        const x = TRACK_X[g.id]
-        const d = `M${x} 52 V${MAP.ends[g.id]}`
-        const on = selected === g.id
-        return (
-          <g
-            key={g.id}
-            className={`transit-line trim-${g.trim}${on ? ' is-on' : ' is-dim'}`}
-            onClick={() => onPick(g.id)}
-          >
-            <path d={d} className="transit-line__hit" />
-            <motion.path
-              id={`vline-${g.id}`}
-              d={d}
-              className="transit-line__track"
-              initial={reduce ? false : { pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 1.4, ease: EASE, delay: i * 0.3 }}
-            />
-            <rect x={x - 9} y={MAP.ends[g.id] - 3} width={18} height={6} className="transit-line__end" />
-            {on && !reduce && (
-              <rect x={-3} y={-6} width={6} height={12} className="transit-line__train">
-                <animateMotion dur="5s" repeatCount="indefinite">
-                  <mpath href={`#vline-${g.id}`} />
-                </animateMotion>
-              </rect>
-            )}
-          </g>
-        )
-      })}
-
-      <g className="transit-hub">
-        <rect x={20} y={24} width={64} height={28} />
-        <text x={LABEL_X} y={34} className="transit-hub__label">Seneca Polytechnic</text>
-        <text x={LABEL_X} y={52} className="transit-hub__sub">Interchange</text>
-      </g>
-
-      {MAP.stations.map((s, n) => {
-        const g = s.group
-        const x = TRACK_X[g.id]
-        const on = selected === g.id
-        const cls = `transit-stop trim-${g.trim}${on ? ' is-on' : ' is-dim'}`
-        const tick = <line x1={x + 10} y1={s.y} x2={LABEL_X - 10} y2={s.y} className="transit-stop__tick" />
-
-        if (s.kind === 'org') {
-          return (
-            <motion.a
-              key={`${g.id}-org`}
-              href={g.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${cls} transit-station`}
-              aria-label={`${g.org} home page (opens in a new tab)`}
-              {...reveal(0.3 + n * 0.08)}
-            >
-              <title>{g.url.replace(/^https:\/\//, '')}</title>
-              <rect x={x - 16} y={s.y - 16} width={300} height={40} className="transit-station__hit" />
-              {tick}
-              <rect x={x - 9} y={s.y - 9} width={18} height={18} className="transit-line__terminal" />
-              <text x={LABEL_X} y={s.y - 2} className="transit-stop__org">{g.org}</text>
-              <text x={LABEL_X} y={s.y + 18} className="transit-stop__role">
-                {g.role} <tspan className="transit-station__go">↗</tspan>
-              </text>
-            </motion.a>
-          )
-        }
-
-        const o = g.outcomes[s.index]
-        return (
-          <motion.a
-            key={`${g.id}-${o.label}`}
-            href={o.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${cls} transit-station`}
-            aria-label={`${o.value} ${o.label}: ${o.hrefLabel} (opens in a new tab)`}
-            {...reveal(0.3 + n * 0.08)}
-          >
-            <title>{o.hrefLabel}</title>
-            <rect x={x - 16} y={s.y - 22} width={300} height={44} className="transit-station__hit" />
-            {tick}
-            <circle cx={x} cy={s.y} r={8} className="transit-line__stop" />
-            <text x={LABEL_X} y={s.y} dominantBaseline="middle" className="transit-stop__value">{o.value}</text>
-            <text x={LABEL_X + 76} y={s.y - 7} className="transit-stop__caption">{o.label}</text>
-            <text x={LABEL_X + 76} y={s.y + 12} className="transit-stop__link">
-              {o.hrefLabel} <tspan className="transit-station__go">↗</tspan>
-            </text>
-          </motion.a>
-        )
-      })}
-    </svg>
+    <>
+      <motion.div className={`scene scene--${layout}`} style={{ clipPath }}>
+        {children}
+      </motion.div>
+      <motion.div className="scene__edge" style={{ x, opacity }} aria-hidden />
+    </>
   )
 }
 
 export default function Leadership() {
-  const [selected, setSelected] = useState(GROUPS[0].id)
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const group = GROUPS.find((g) => g.id === selected) ?? GROUPS[0]
+  const reel = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+  const [spot, setSpot] = useState<Spot | null>(null)
 
-  const onKey = (e: React.KeyboardEvent, index: number) => {
-    const next = nextTabIndex(e.key, index, GROUPS.length)
-    if (next < 0) return
-    e.preventDefault()
-    setSelected(GROUPS[next].id)
-    tabRefs.current[next]?.focus()
+  const { scrollYProgress } = useScroll({ target: reel, offset: ['start start', 'end end'] })
+  const position = useTransform(scrollYProgress, (p) => p * LENGTH)
+  const played = useTransform(position, (p) => `${(Math.min(p, LAST) / LAST) * 100}%`)
+  useMotionValueEvent(position, 'change', (p) => setActive(Math.min(LAST, Math.max(0, Math.floor(p + 0.42)))))
+
+  const go = (i: number, behavior: ScrollBehavior = getScrollBehavior()) => {
+    const el = reel.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + (i / LENGTH) * (el.offsetHeight - window.innerHeight), behavior })
   }
 
   return (
-    <section
-      id="leadership"
-      className="section reading-section leadership-section"
-      aria-labelledby="leadership-heading"
-    >
-      <SectionBackdrop scene={<StationScene />} dim={0.55} tone="magenta" />
-
-      <div className="container relative z-10">
-        <SectionHeading id="leadership-heading" text="Leadership" />
-        <p className="section-lede">
-          Two student groups, one campus. Ride a line on the map, or hop off at a station to see the
-          real thing.
-        </p>
-
-        <div className="lead-layout">
-          <div className="transit-frame">
-            <LineMap selected={selected} onPick={setSelected} />
+    <section id="leadership" className="reel-section" aria-labelledby="leadership-heading">
+      <div className="reel" ref={reel} style={{ height: `${100 + LENGTH * 62}svh` }}>
+        <div className="reel__stage">
+          <div className="reel__scenes">
+            {REEL.map((s, i) => (
+              <Scene key={s.name} index={i} position={position} layout={s.layout}>
+                {s.layout === 'finale' ? (
+                  // The links sit in a scene that may be covered, so focus brings it into view.
+                  <div className="finale" onFocus={() => active !== LAST && go(LAST, 'instant')}>
+                    <div className="finale__photo">
+                      <picture>
+                        <source media="(max-width: 900px)" srcSet="/assets/express/crew-everyone.webp" />
+                        <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" />
+                      </picture>
+                      {SPOTS.map((p) => (
+                        <button
+                          key={p.name}
+                          type="button"
+                          className={`spot spot--${p.id}`}
+                          onClick={() => setSpot(p)}
+                        >
+                          <Plus size={16} aria-hidden /> {p.name}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="wrap finale__text">
+                      <div>
+                        <h3>{s.title}</h3>
+                        <p>{s.text}</p>
+                      </div>
+                      <ul>
+                        {AWS.outcomes.map((o) => (
+                          <li key={o.label}>
+                            <b>{o.value}</b> {o.label}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="finale__links">
+                        <a href={AWS.url} target="_blank" rel="noopener noreferrer">
+                          awsseneca.com <ArrowUpRight size={17} aria-hidden />
+                        </a>
+                        <a href={AWS.outcomes[0].href} target="_blank" rel="noopener noreferrer">
+                          Meetup <ArrowUpRight size={17} aria-hidden />
+                        </a>
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <img
+                      className="scene__photo"
+                      src={s.src}
+                      alt={s.alt}
+                      width={s.width}
+                      height={s.height}
+                      style={{ objectPosition: s.focus }}
+                      loading="lazy"
+                    />
+                    <div className="wrap scene__text">
+                      <div>
+                        {i === 0 ? <h2 id="leadership-heading">{s.title}</h2> : <h3>{s.title}</h3>}
+                        <p>{s.text}</p>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </Scene>
+            ))}
           </div>
 
-          <aside className="lead-side" aria-label="Line details">
-            <div className="lead-lines" role="tablist" aria-label="Student groups">
-              {GROUPS.map((g, i) => (
-                <button
-                  key={g.id}
-                  ref={(el) => { tabRefs.current[i] = el }}
-                  id={`lead-tab-${g.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected === g.id}
-                  aria-controls="lead-board"
-                  tabIndex={selected === g.id ? 0 : -1}
-                  onClick={() => setSelected(g.id)}
-                  onKeyDown={(e) => onKey(e, i)}
-                  className={`lead-chip trim-${g.trim}`}
-                >
-                  <span className="lead-chip__swatch" aria-hidden />
-                  <span className="lead-chip__line">{g.trim} line</span>
-                  <span className="lead-chip__org">{g.id === 'aws' ? 'AWS Builders' : 'GDG Seneca'}</span>
-                </button>
-              ))}
-            </div>
-
-            <div
-              key={group.id}
-              id="lead-board"
-              role="tabpanel"
-              aria-labelledby={`lead-tab-${group.id}`}
-              className={`cp-card cp-scan lead-board trim-${group.trim}`}
-            >
-              <header className="lead-board__head">
-                <span className="lead-board__line">
-                  {group.trim} line // {group.place}
-                </span>
-                <h3 className="lead-board__org">{group.org}</h3>
-                <p className="lead-board__role">{group.role}</p>
-              </header>
-
-              <h4 className="gig-kicker">What I did</h4>
-              <ol className="lead-stations">
-                {group.did.map((d) => <li key={d}>{d}</li>)}
-              </ol>
-
-              <h4 className="gig-kicker">What I took from it</h4>
-              <ul className="lead-list is-learned">
-                {group.learned.map((l) => <li key={l.text}>{l.text}</li>)}
-              </ul>
-
-              <ul className="lead-board__links" aria-label={`${group.org} links`}>
-                {[{ href: group.url, hrefLabel: 'Group site' }, ...group.outcomes].map((l) => (
-                  <li key={l.href}>
-                    <a href={l.href} target="_blank" rel="noopener noreferrer">
-                      {l.hrefLabel}
-                      <ArrowUpRight size={14} aria-hidden />
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
+          <div className="scrub">
+            <div className="wrap scrub__inner">
+              <div className="scrub__track" aria-hidden>
+                <motion.span className="scrub__head" style={{ left: played }} />
+              </div>
+              <div className="scrub__stops" role="group" aria-label="Moments from the workshop">
+                {REEL.map((s, i) => (
+                  <button
+                    key={s.name}
+                    type="button"
+                    aria-pressed={active === i}
+                    style={{ left: `${(i / LAST) * 100}%` }}
+                    onClick={() => go(i)}
+                  >
+                    <span>{s.name}</span>
+                  </button>
                 ))}
-              </ul>
+              </div>
             </div>
-          </aside>
+          </div>
         </div>
       </div>
+
+      <div className="before">
+        <div className="wrap">
+          <p className="before__board">GDG</p>
+          <div>
+            <h3>Before this</h3>
+            <p>{GDG_NOTE}</p>
+          </div>
+          <ul>
+            {GDG.outcomes.map((o) => (
+              <li key={o.label}>
+                <b>{o.value}</b> {o.label}
+              </li>
+            ))}
+          </ul>
+          <p className="before__links">
+            <a href={GDG.outcomes[1].href} target="_blank" rel="noopener noreferrer">
+              Beyond the Prompt, our AI workshop <ArrowUpRight size={17} aria-hidden />
+            </a>
+          </p>
+        </div>
+      </div>
+
+      {spot && (
+        <Modal label={spot.name} className="modal--spot" onClose={() => setSpot(null)}>
+          <img src={spot.src} alt={spot.alt} />
+          <div>
+            <h3>{spot.name}</h3>
+            <p>{spot.text}</p>
+          </div>
+        </Modal>
+      )}
     </section>
   )
 }

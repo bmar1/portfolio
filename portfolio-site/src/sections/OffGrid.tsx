@@ -23,7 +23,7 @@ const TILES: Tile[] = [
     copy: 'He runs the household. I just pay rent.',
     icon: Cat,
     art: 'photo',
-    img: '/assets/personal_hero.jpg',
+    img: '/assets/express/off-cat.webp',
     imgAlt: 'Bilal holding his white cat',
   },
   {
@@ -33,7 +33,7 @@ const TILES: Tile[] = [
     copy: 'Strategy and story-driven, nothing competitive. Night City is home base.',
     icon: Gamepad2,
     art: 'photo',
-    img: '/assets/alley.jpg',
+    img: '/assets/express/alley.webp',
     imgAlt: '',
   },
   {
@@ -43,7 +43,7 @@ const TILES: Tile[] = [
     copy: 'Lifting heavy things, consistently.',
     icon: Dumbbell,
     art: 'photo',
-    img: '/assets/tile-gym.jpg',
+    img: '/assets/express/off-gym.webp',
     imgAlt: '',
   },
   {
@@ -69,7 +69,7 @@ const TILES: Tile[] = [
     copy: 'A good break from screens.',
     icon: Mountain,
     art: 'photo',
-    img: '/assets/tile-trails.jpg',
+    img: '/assets/express/off-trails.webp',
     imgAlt: '',
   },
 ]

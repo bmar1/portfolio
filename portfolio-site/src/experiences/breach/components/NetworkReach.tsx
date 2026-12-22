@@ -158,7 +158,7 @@ export default function NetworkReach() {
         <span className="breach-daemonTag">scan --reach</span>
         <h2 className="breach-h2">NETWORK_REACH</h2>
         <p className="breach-lede">
-          Two chapters, built from scratch. Each node below is a cluster of people reached, not a line in a resume.
+          Two student groups. Each node below is a cluster of people reached, not a line in a resume.
         </p>
         <div className={styles.grid}>
           {groups.map((g) => (

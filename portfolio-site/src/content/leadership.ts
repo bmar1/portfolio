@@ -25,19 +25,19 @@ export const GROUPS: Group[] = [
     outcomes: [
       {
         value: '90+',
-        label: 'students',
+        label: 'members',
         href: 'https://www.meetup.com/aws-sbg-at-seneca-polytechnic-newnham-campus/',
         hrefLabel: 'Meetup group',
       },
       {
-        value: '8+',
-        label: 'events in the curriculum',
+        value: '2',
+        label: 'events so far',
         href: 'https://linktr.ee/awsseneca',
         hrefLabel: 'Events, Discord, and socials',
       },
     ],
     did: [
-      'Designed and delivered an 8+ event cloud engineering curriculum for 90+ students.',
+      'Ran the first two events: an online launch, then the AWS 101 workshop.',
       'Organized the team, planned sessions, and kept momentum between events.',
       'Recorded walkthroughs and promo clips so people knew what they were showing up for.',
     ],
@@ -54,19 +54,19 @@ export const GROUPS: Group[] = [
     id: 'gdg',
     org: 'Google Developer Groups',
     place: 'Seneca Polytechnic',
-    role: 'President',
+    role: 'Former President',
     trim: 'magenta',
     url: 'https://gdg.community.dev/gdg-on-campus-seneca-polytechnic-toronto-canada/',
     outcomes: [
       {
         value: '120+',
-        label: 'attendees a term',
+        label: 'students',
         href: 'https://gdg.community.dev/events/details/google-gdg-on-campus-seneca-polytechnic-toronto-canada-presents-meet-the-gdg-on-campus-info-session/',
         hrefLabel: 'Info session, 169 RSVPs',
       },
       {
         value: '3+',
-        label: 'technical workshops',
+        label: 'events',
         href: 'https://gdg.community.dev/events/details/google-gdg-on-campus-seneca-polytechnic-toronto-canada-presents-beyond-the-prompt-gdg-workshop/',
         hrefLabel: 'Beyond the Prompt workshop',
       },
