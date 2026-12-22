@@ -67,14 +67,14 @@ export const PROFILE = {
     {
       name: 'Cool',
       level: 12,
-      reason: { text: 'Runs an AWS group and a GDG chapter without panicking.', draft: true },
+      reason: { text: 'Runs an AWS group, and ran a GDG chapter, without panicking.', draft: true },
       perks: ['AWS Builder Group', 'GDG Seneca', 'Public speaking'],
     },
   ] satisfies Attribute[],
   cyberware: ['Spring Boot', 'React', '.NET', 'AWS', 'GKE', 'RabbitMQ', 'Docker', 'Claude', 'Cursor'],
   affiliations: [
-    { org: 'AWS Student Builder Group', role: 'Group Leader', detail: '8+ event cloud curriculum, 90+ students' },
-    { org: 'Google Developer Groups, Seneca', role: 'President', detail: '3+ workshops, 120+ attendees a term' },
+    { org: 'AWS Student Builder Group', role: 'Group Leader', detail: '90+ members, 2 events so far' },
+    { org: 'Google Developer Groups, Seneca', role: 'Former President', detail: '3+ workshops, 120+ attendees a term' },
   ],
   facts: [
     ['Based in', 'Toronto, ON'],

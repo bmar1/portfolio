@@ -47,11 +47,11 @@ export const PROJECTS: Project[] = [
     tech: ['Java', 'Spring Boot', 'React', 'AWS EC2', 'RDS', 'CloudWatch', 'Docker', 'JUnit', 'Mockito'],
     href: 'https://plated-app.online/',
     why: {
-      text: 'I started Plated as a student on a budget. I kept seeing people struggle with meal planning end to end — figuring out what to buy and then actually cooking it — so I built it myself.',
+      text: 'I started Plated as a student on a budget. I kept seeing people get stuck on meal planning, from working out what to buy to actually cooking it, so I built it myself.',
     },
     decisions: [
       {
-        choice: 'Treat deployments as the product',
+        choice: 'Make deploys boring',
         reason:
           'The hardest call was how to ship reliably. I wired Docker, CI/CD, and AWS so the same image runs locally and in production, with tests blocking bad releases.',
       },
@@ -67,7 +67,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     learned: [
-      { text: 'The deployment path matters as much as the feature code. My production bug was infrastructure, not business logic.' },
+      { text: 'The bug that took down production was in my Nginx setup. The deploy path matters as much as the feature code.' },
       { text: 'Mocking third-party APIs in JUnit/Mockito is what made 86% coverage realistic on an integration-heavy app.' },
     ],
     rebuild: {
@@ -93,7 +93,7 @@ export const PROJECTS: Project[] = [
     tech: ['React', 'Spring Boot', 'RabbitMQ', 'Docker', 'Kubernetes', 'GKE', 'Artifact Registry'],
     href: 'https://nest-one-eta.vercel.app/',
     why: {
-      text: 'Apartment hunting meant checking the same sites over and over. I also wanted to learn distributed systems for real — not just read about queues and workers.',
+      text: 'Apartment hunting meant checking the same sites over and over. I also wanted to build something with queues and workers myself.',
     },
     decisions: [
       {
@@ -114,7 +114,7 @@ export const PROJECTS: Project[] = [
     ],
     learned: [
       { text: 'Distributed systems clicked once I watched a worker die mid-job and had to reason about what the queue should do next.' },
-      { text: 'Ranking is a product decision. Explaining why an apartment scored high forced me to make the weights intentional.' },
+      { text: 'I had to be able to explain why an apartment scored high, so every weight needed a reason.' },
     ],
     rebuild: {
       text: 'If I rebuilt it, I would plug in more listing sources so every search returns fewer duplicates and higher-quality places.',
