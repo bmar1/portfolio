@@ -11,7 +11,8 @@ export interface Stop {
   id: string
   district: string
   story: string
-  initiative?: { title: string; text: string }
+  /** Ownership and the numbers that came with it. */
+  standout?: string
   tech?: string
   link?: { project: ProjectId; label: string }
 }
@@ -26,19 +27,19 @@ export const STOPS: Stop[] = [
     id: 'ops',
     district: 'City Center',
     story:
-      'I helped move a ministry ticketing system off a locked-in vendor platform. I built REST endpoints and the forms people file their tickets with.',
-    initiative: {
-      title: 'Desk reservations & AI agents',
-      text: 'This one was my own initiative. I built a desk booking tool, and worked out how far AI coding agents could take me within the ministry’s rules.',
-    },
-    tech: 'ASP.NET / React',
+      'I rebuilt a ministry ticketing platform in .NET and React, moving 22 backend screens for 120+ Ministry of Finance users.',
+    standout:
+      'I owned the pace of that migration. An agentic workflow with repair loops pulled the schedule in by 2 weeks, and an Azure DevOps extension I designed cut PR review effort by 37%.',
+    tech: 'ASP.NET / React / Azure DevOps',
     link: { project: 'nest', label: 'More APIs in Nest' },
   },
   {
     id: 'sikh-sparks',
     district: 'Watson',
     story:
-      'Every social platform has its own API and its own quirks. I wrote the Spring Boot layer that hides them, then pulled everyone’s messages into one inbox.',
+      'I built the posting and inbox tools 100+ organizations use, hiding 3+ social APIs behind one Spring Boot service.',
+    standout:
+      'Publishing dropped from 4+ minutes to under 30 seconds. I also pulled 200+ daily messages into one inbox, and locked each organization’s data behind Spring Security and JWTs.',
     tech: 'Spring Boot / Meta APIs',
     link: { project: 'plated', label: 'Same idea in Plated' },
   },
@@ -46,7 +47,9 @@ export const STOPS: Stop[] = [
     id: 'liza-bilal',
     district: 'Heywood',
     story:
-      'I shipped a client site on AWS and got it loading faster. I also built a small reporting API so nobody had to put those reports together by hand.',
+      'I shipped a client site on AWS, then built the internal reporting API behind it.',
+    standout:
+      'The site reached 200+ users. I cut initial load time by 22%, and the reporting API saved 2+ hours of admin work every week.',
     tech: 'Express / AWS',
     link: { project: 'plated', label: 'More AWS in Plated' },
   },
@@ -56,6 +59,7 @@ export interface Board {
   id: ProjectId
   headline: string
   story: string
+  standout: string
   tech: string
   shot: string
   source: string
@@ -66,7 +70,9 @@ export const BOARDS: Board[] = [
   {
     id: 'nest',
     headline: 'One search for Toronto apartments.',
-    story: 'Apartment hunting meant checking the same sites over and over. So I built one search that checks them for you.',
+    story: 'I built one rental search that checks the listing sites for you, then ranks what comes back.',
+    standout:
+      '150+ searches returned in under 30 seconds, with 140+ ranked listings each time. RabbitMQ and GKE workers keep one slow site from holding up the rest.',
     tech: 'Spring Boot / RabbitMQ / PostgreSQL',
     shot: '/assets/express/nest-ui.webp',
     source: 'https://github.com/bmar1/nest',
@@ -88,7 +94,9 @@ export const BOARDS: Board[] = [
   {
     id: 'plated',
     headline: 'A week of meals, one grocery list.',
-    story: 'I was a student on a budget, watching people struggle to plan meals and actually cook them. So I built this.',
+    story: 'I built a meal planner that pulls recipes, nutrition, and prices into one grocery list.',
+    standout:
+      '100+ people use it across 400+ recipes from 3 APIs. Tests cover 86% of the code, and deploys go out through Docker on AWS.',
     tech: 'Spring Boot / Docker / AWS',
     shot: '/assets/express/plated-ui.webp',
     source: 'https://github.com/bmar1/Plated',

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, ArrowRight, Download, TramFront } from 'lucide-react'
 import NcartTrain from '../components/NcartTrain'
-import { CONTACT } from '../content/profile'
 import { prefersReducedMotion } from '../utils/motion'
 
 const VIEWS = [
@@ -80,11 +79,9 @@ export default function Hero() {
           </picture>
         </h1>
         <p>
-          Backend engineer in Toronto, studying at Seneca.
+          I own the backend work that has to hold up.
           <br />
-          Co-op at Ontario Public Service.
-          <br />
-          {CONTACT.availability.text}.
+          Then I prove what changed.
         </p>
         <div className="hero-x__actions">
           <a className="cta" href="#experience">

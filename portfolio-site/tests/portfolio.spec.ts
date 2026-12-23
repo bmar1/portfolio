@@ -54,7 +54,8 @@ test('the map and the role list stay in step', async ({ page }) => {
   await open(page)
   const ops = page.getByRole('button', { name: /^Ontario Public Service/ })
   await expect(ops).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.getByText('Desk reservations & AI agents')).toBeVisible()
+  await expect(page.locator('#ops-story').getByRole('heading', { name: 'What stood out' })).toBeVisible()
+  await expect(page.locator('#ops-story').getByText(/Azure DevOps extension/)).toBeVisible()
   await page.getByRole('button', { name: 'Westbrook: Infotech' }).click()
   await expect(page.getByRole('button', { name: /^Infotech/ })).toHaveAttribute('aria-expanded', 'true')
   await expect(ops).toHaveAttribute('aria-expanded', 'false')
@@ -109,9 +110,10 @@ test('tabbing to a link in the group photo brings it into view', async ({ page }
   await expect(page.getByRole('button', { name: 'Everyone' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('availability shows in the hero and in contact', async ({ page }) => {
+test('the hero states the engineering line, and contact still shows availability', async ({ page }) => {
   await open(page)
-  await expect(page.locator('#hero')).toContainText('Available Summer 2027')
+  await expect(page.locator('#hero')).toContainText('I own the backend work that has to hold up.')
+  await expect(page.locator('#hero')).not.toContainText('Available Summer 2027')
   await expect(page.locator('#contact')).toContainText('Available Summer 2027')
 })
 

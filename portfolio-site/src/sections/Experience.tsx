@@ -64,10 +64,10 @@ export default function Experience() {
                 </h3>
                 <div id={`${job.id}-story`} className="job__story" hidden={!open}>
                   <p>{job.story}</p>
-                  {job.initiative && (
+                  {job.standout && (
                     <aside>
-                      <h4>{job.initiative.title}</h4>
-                      <p>{job.initiative.text}</p>
+                      <h4>What stood out</h4>
+                      <p>{job.standout}</p>
                     </aside>
                   )}
                   {job.outcomes.length > 0 && (

@@ -34,7 +34,7 @@ export const PROJECTS: Project[] = [
     name: 'Plated',
     purpose: 'Meal planning and grocery tracking, in one place.',
     contribution:
-      'I built the Spring Boot backend and pulled three recipe APIs into one shared format, covering 400+ recipes. Deploys go through a Docker pipeline on AWS EC2 and RDS, with JUnit and Mockito tests gating every release.',
+      'I built the Spring Boot backend and pulled 3 recipe APIs into one shared format, covering 400+ recipes for 100+ people. Deploys go through Docker on AWS EC2 and RDS, with 86% test coverage gating every release.',
     shot: '/assets/plated.png',
     alt: 'Plated meal selection dialog showing three recipe suggestions',
     width: 1245,
@@ -80,7 +80,7 @@ export const PROJECTS: Project[] = [
     name: 'Nest',
     purpose: 'Rental listings gathered and ranked in one search.',
     contribution:
-      'RabbitMQ hands listing collection and scoring to worker pods on GKE, so a search runs in parallel instead of one source at a time. Each search brings back 140+ ranked results.',
+      'I built a rental search that fans listing collection and scoring out through RabbitMQ to GKE workers. 150+ searches came back in under 30 seconds, each with 140+ ranked results.',
     shot: '/assets/nest.png',
     alt: 'Nest landing page with an apartment search action over a city view',
     width: 1754,

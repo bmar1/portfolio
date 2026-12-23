@@ -20,7 +20,7 @@ export const PROFILE = {
   name: 'Bilal Umar',
   photo: '/assets/avatar.png',
   photoAlt: 'Bilal in over-ear headphones, side profile',
-  status: 'Ontario Public Service · Software Developer Co-op',
+  status: 'Ontario Public Service · Software Engineer Intern',
   lifePath: {
     title: 'Streetkid → Corpo co-op',
     text: 'Grew up on side projects, now shipping inside a ministry. Still a streetkid at heart.',
@@ -28,7 +28,7 @@ export const PROFILE = {
   },
   bio: [
     {
-      text: "I'm Bilal. I study Computer Programming & Analysis at Seneca and I'm spending this fall at Ontario Public Service, moving a ticketing system off a vendor platform and onto React and ASP.NET.",
+      text: "I'm Bilal. I study Computer Programming & Analysis at Seneca and I'm spending this fall at Ontario Public Service, rebuilding a ticketing platform in React and .NET.",
     },
     {
       text: 'I like the backend work that makes everything else possible: queues, adapters, pipelines. And I like when it ends up in front of real people.',

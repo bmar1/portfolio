@@ -78,6 +78,7 @@ function Panel({ board, hidden, onStory }: { board: Board; hidden: boolean; onSt
           {board.headline}
         </h3>
         <p>{board.story}</p>
+        <p>{board.standout}</p>
         <ul className="facts">
           {project.outcomes.slice(0, 2).map((o) => (
             <li key={o.label}>
