@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>501 Connection | Bilal Umar · Portfolio review</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--fg:#f4f5f6;--dim:#b4c0ca;--rail:#2a3643;--link:#87edf1;--signal:#ffec40}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#ced6de;font:17px/1.62 'Segoe UI',system-ui,sans-serif}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--signal)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:5px}
+header{height:68px;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:0 4vw;border-bottom:1px solid var(--rail);position:sticky;top:0;background:#0d1117fa;z-index:1}
+header a,aside a,.gallery a{text-decoration:none;color:var(--dim);font-weight:550}
+.brand{color:var(--fg);display:flex;gap:14px;align-items:center;font-size:16px;letter-spacing:-.35px}
+.brand b{background:var(--signal);color:#11151c;padding:1px 10px 3px;font-size:21px;line-height:1.25;font-weight:850;letter-spacing:-1px;clip-path:polygon(0 0,100% 0,100% 76%,87% 100%,0 100%)}
+nav{display:flex;align-items:center;gap:clamp(14px,2.5vw,42px);font-size:15px;height:100%}
+nav a{position:relative;display:flex;align-items:center;height:100%}
+[aria-current]{color:var(--signal)!important}
+nav [aria-current]::after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--signal)}
+.book{margin:0 auto;width:min(92%,1170px);display:grid;grid-template-columns:212px minmax(0,1fr);gap:clamp(40px,6vw,100px)}
+aside{position:sticky;top:92px;max-height:calc(100dvh - 106px);align-self:start;overflow:auto;padding:15px 0;font-size:15px;scrollbar-width:thin}
+aside a{display:flex;gap:14px;align-items:center;padding:5px 0}
+aside a span{font:13px Consolas,monospace;color:#94a6b8}
+aside a:hover span,aside a[aria-current] span{color:inherit}
+aside p,.see,.stamp{color:var(--link);font:600 13px/1.5 Consolas,monospace;letter-spacing:.07em;text-transform:uppercase}
+aside p{margin:16px 0 7px}
+aside p:first-child{margin-top:0}
+article{padding:44px 0 160px;overflow-wrap:anywhere;min-width:0}
+h1,h2,h3,strong{color:var(--fg)}
+h1,h2,h3{line-height:1.14;margin:0 0 .6em;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(40px,4vw,65px);letter-spacing:-.055em;line-height:1.04}
+h1+p>strong{color:var(--signal);font-size:15px}
+h2{font-size:clamp(27px,2.4vw,40px);border-top:1px solid var(--rail);padding-top:38px;margin-top:48px;scroll-margin-top:80px}
+h3{font-size:24px;margin-top:1.65em}
+p{margin:0 0 1em}
+ul,ol{padding-left:1.25em}
+li{margin:12px 0;padding-left:.3em}
+li::marker{color:var(--signal)}
+code{font-size:.88em;color:#c7f4f4}
+pre{white-space:pre-wrap}
+blockquote{margin:24px 0 24px 0;padding:4px 22px;border-left:3px solid var(--signal);font-size:1.18em}
+blockquote p{margin:0}
+.table{overflow-x:auto;margin:22px 0}
+table{font-size:.93em;line-height:1.48;border-collapse:collapse;width:100%;min-width:540px}
+td,th{padding:14px 16px;vertical-align:top;text-align:left;border-bottom:1px solid var(--rail)}
+th{background:#19212a;color:var(--fg)}
+td:first-child{color:var(--fg);font-weight:600;min-width:118px}
+.see{display:inline-block;margin:0 0 16px;letter-spacing:.02em}
+#baseline,#results{width:min(90%,950px);margin:auto}
+#results img{max-width:100%;display:block;margin:20px 0}
+.gallery{max-width:1680px;margin:auto;padding:0 3vw 22px}
+.tabs,.compare,.below{display:flex;align-items:center;gap:20px}
+.tabs,.below{justify-content:space-between;flex-wrap:wrap;gap:12px;padding:13px 0;font-size:15px}
+.tabs nav{height:40px}
+.tabs nav [aria-current]::after{display:none}
+.compare{gap:0;border:1px solid #52606c}
+button{font:600 14px 'Segoe UI',sans-serif;padding:8px 15px;color:var(--dim);background:transparent;border:0;cursor:pointer}
+button[aria-pressed=true]{background:#dbe5ec;color:#101820}
+.frame{display:block;position:relative;width:min(100%,max(640px,calc((100dvh - 245px) * 1.6)));margin:0 auto;aspect-ratio:1.6;overflow:hidden;background:#060a10;cursor:zoom-in;outline:1px solid var(--rail)}
+.frame img{display:block;width:100%;height:100%;position:absolute}
+.frame [hidden]{display:none}
+.frame img#current{width:205%;height:310.6667%}
+.below{font-size:16px}
+.below span{max-width:80ch;color:#c6d2dc}
+.below a{color:var(--link)}
+[hidden]{display:none!important}
+@media(max-width:860px){
+.book{display:block;width:90%}aside{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px 16px;border-bottom:1px solid var(--rail);font-size:14px}
+aside p{display:none}aside a{gap:4px;padding:2px 0}aside a span{font-size:11px}
+article{padding-top:28px}body{font-size:16px}.brand span{display:none}
+.tabs{justify-content:center;gap:4px 30px}.below{display:grid}.stamp{font-size:11px}
+}
+@media(max-width:520px){header{height:60px;gap:10px}nav{gap:12px;font-size:14px}.brand b{font-size:17px}.tabs nav{font-size:14px;gap:15px}.tabs nav small{display:none}button{padding:9px 10px;font-size:13px}}
+@media(max-width:360px){header{padding-inline:2vw}nav{gap:9px;font-size:13px}button{padding-inline:7px}}
+@media print{header,aside,.see{display:none}.book{display:block}body,h1,h2,h3,strong,code,a,td:first-child,h1+p>strong,th{background:white;color:#101419}body{font-size:11pt}.table{overflow:visible}table{min-width:0}tr,h2{break-inside:avoid}h2{break-after:avoid}}
+</style></head>
+<body>
+<header><a class="brand" href="#results"><b>501</b><span>Bilal Umar / Portfolio review</span></a>
+<nav aria-label="Review"><a href="#results">Results</a><a href="#hero">Compare</a><a href="#plan">Plan</a><a href="#baseline">Baseline</a></nav></header>
+<main><article id="results"><h1>Night City Express: the 501 connection</h1>
+<p><strong>Local production build · 25 December 2026 · redesign/501-connection</strong></p>
+<p><a href="http://127.0.0.1:4183/">Open the preview</a> · <a href="#hero">Compare the hero</a> · <a href="#community">Compare Community</a> · <a href="#ops">OPS map</a> · <a href="#nest">Nest simulation</a></p>
+<p><strong>Second design pass.</strong> Start with City Center, then ride to Toronto. In <a href="http://127.0.0.1:4183/#leadership">Community</a>, select <strong>Lab</strong> and switch to <strong>Behind the scenes</strong>. The cyan scan is drawn from the workshop photograph. The pointer lands on the screen the students used during the deployment lab.</p>
+<p><a href="after-views.jpg"><img src="after-views.jpg" alt="City Center, Japantown, the Toronto waterfront and the workshop scan" /></a></p>
+<h2>How the research reached the screen</h2>
+<ul>
+<li><strong>Distinct places.</strong> The first build superimposed the CN Tower on City Center. The new version gives each destination its own shot and location marker. The skyline uses Bilal’s original 3840 × 2160 image, graded separately for desktop and portrait. Toronto uses the original 2992 × 1462 <a href="https://commons.wikimedia.org/w/index.php?curid=174480273">waterfront photo</a>. Japantown keeps the edited ramen sign. Passenger silhouettes, rail reflections and a thin curtain of rain give the foreground depth.</li>
+<li><strong>Forming type.</strong> <a href="https://adamblumert.pl/work/cp2077">Adam Blumert’s motion breakdown</a> describes procedural title work and subtle environmental animation. The personal wordmark catches staggered slices of light. The section names resolve through a narrow band of characters in 400 ms. Each heading retains its real, selectable text. <a href="https://fontsinuse.com/uses/60926/cyberpunk-2077-videogame">The game’s use of type</a> informed the contrast between angular transit signage and the quieter Instrument Sans reading face.</li>
+<li><strong>Workshop recording.</strong> <a href="https://blog.siggraph.org/2021/08/cyberspaces-and-braindances-in-cyberpunk-2077.html">CDPR’s technical artists</a> describe point clouds and alternate views of a recorded moment. The backdrop is a point rendering of the actual Seneca lab. The organizer view samples the decoded image once, reconstructs edges as cyan points, and pairs the selected detail with a planning note. The coral view keeps the original photo clear. Both have manual controls.</li>
+</ul>
+<h2>Second round of independent critiques</h2>
+<p>Four fresh subagents inspected the revised production build in Chromium. These findings led to the final pass.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Perspective</th>
+<th>What they saw</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cyberpunk enthusiast</td>
+<td>A bright empty streetcar floated above the city. On a 390 × 844 phone, captions started below the viewport during replay. The fact tag sat in the same corner on every shot.</td>
+<td>Added riders and local reflections, darkened the track foreground, framed the player on request and anchored each cue to an object in its photograph.</td>
+</tr>
+<tr>
+<td>Motion designer</td>
+<td>At 135–240 ms too many scrambled glyphs collided. At 430–510 ms two city labels mixed together. One second was too short to read a caption.</td>
+<td>A few glyphs resolve at a time. One label appears independently at the midpoint of the cut. Each photograph holds 3.2–4 seconds. Changing layers pauses the recording.</td>
+</tr>
+<tr>
+<td>Recruiter</td>
+<td>The handle led away from the portfolio. Growth was hidden. The migration lacked a visible result on the opening screen.</td>
+<td>Bilal Umar links home. GitHub is labeled in Contact. The group’s growth from 18 to 93 is upfront. The approved OPS opening now includes the two weeks saved.</td>
+</tr>
+<tr>
+<td>Senior frontend engineer</td>
+<td>Enlarged browser fonts clipped Toronto. Part of the role lost contrast on wide screens. The photo could keep playing behind the header.</td>
+<td>The route adapts to type size. A wider dark area protects the copy. The player discounts the fixed header and pauses below 25% photo visibility.</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 390 × 844, playback held the caption bottom at 699 px for all six shots. Six rapid three-city transfers interrupted with Motion off returned the matching destination and scene. The test suite includes high-density image selection, 24 px browser text, pause on layer change and header occlusion.</p>
+<p><a href="after-1440.jpg"><img src="after-1440.jpg" alt="Desktop captures of the six redesigned sections" /></a></p>
+<h2>Two routes through the portfolio</h2>
+<p><strong>Quick read.</strong> Start with the 22-screen OPS migration. Open <a href="http://127.0.0.1:4183/#experience">Experience</a> for the testing workflow, <a href="http://127.0.0.1:4183/#leadership">Community</a> for the AWS and GDG results, or <a href="http://127.0.0.1:4183/#contact">Contact</a> for email and the résumé. The phone menu also links directly to the PDF.</p>
+<p><strong>Explore.</strong> Choose Toronto, then select Watson on the map. Follow Sikh Sparks to Plated and compare a stored price with a failed refresh. In Nest, run a search, fail one site and poll again. In Community, switch perspectives during the same moment. The terminal understands <code>cat</code> and <code>501</code>. Contact remembers the last project explored during this visit.</p>
+<h2>Matched captures</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Viewport</th>
+<th>Original</th>
+<th>Redesigned</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>390 × 844</td>
+<td><a href="before-390.jpg">Before</a></td>
+<td><a href="after-390.jpg">After</a> · <a href="after-phone.jpg">Map, failure, workshop and cat</a></td>
+</tr>
+<tr>
+<td>768 × 1024</td>
+<td><a href="before-768.jpg">Before</a></td>
+<td><a href="after-768.jpg">After</a></td>
+</tr>
+<tr>
+<td>1440 × 900</td>
+<td><a href="before-1440.jpg">Before</a></td>
+<td><a href="after-1440.jpg">After</a> · <a href="after-actions.jpg">Interactions</a></td>
+</tr>
+<tr>
+<td>Default and reduced motion</td>
+<td><a href="before-motion.jpg">Before</a></td>
+<td><a href="after-motion.jpg">After</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The six-section sheets show each section’s entry viewport. <strong>Before</strong> is the original checkout, <strong>Mockup</strong> is the approved concept where available, <strong>First build</strong> is the version reviewed by Bilal, and <strong>Built</strong> is the revision. In <a href="#community">Community</a>, switch between <strong>Built</strong> and <strong>Scan</strong> to see the perspective change on the same frame. The Nest build shows a one-source failure. The motion sheets compare default and reduced modes at arrival and at the workshop group photo.</p>
+<h2>First round of independent critiques</h2>
+<p>Four agents independently tried the first production preview after implementation. The table records their observations and the resulting changes. These are expert-perspective walkthroughs; a timed skim with a person new to the site is still open.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Reviewer</th>
+<th>Finding</th>
+<th>Action and verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recruiter</td>
+<td><strong>High.</strong> The role, city, 22 screens and availability were clear on a phone. At 375 × 620 the résumé was about 798 px down Contact. Role type and an extra job needed clarification.</td>
+<td>Moved contact actions above the mobile portrait and added the PDF to the menu. A touch test checks the complete PDF link is in view. The two personal details are listed below.</td>
+</tr>
+<tr>
+<td>Cyberpunk enthusiast</td>
+<td><strong>Medium.</strong> The Toronto streetcar and landlord joke stood out. The map lost the destination, the street sign landed behind navigation and the phone missed the cat reveal.</td>
+<td>The map now names the route via Toronto or Japantown while preserving the selected employer. Billboard links land above the street sign. The cat gets a dedicated crop and scrolls into view alongside the reply. <code>501</code> prints a linked route. Covered by transfer and short-phone tests.</td>
+</tr>
+<tr>
+<td>Motion designer</td>
+<td><strong>High.</strong> The opening beat worked. Changing cities swapped vehicles too early, reversal flashed, markers moved up to 101 px and a slow first photo lost a whole shot.</td>
+<td>Skyline and vehicle now share one reversible mask. The controls reserve their width. Inspected the paused mid-cut and tested marker coordinates. The workshop holds the previous photograph until the next one decodes, then cuts directly. Tested a delayed image.</td>
+</tr>
+<tr>
+<td>Senior engineer</td>
+<td><strong>High.</strong> Back could leave a mismatched dialog. A terminal jump scrolled without moving focus or updating the address. The workshop continued after the photo scrolled away.</td>
+<td>Back closes the story first and restores its trigger. Deep links and commands move focus to the destination. The observer watches the photo stage. Back/Forward, refresh, Tab, Escape and offscreen pause checks passed.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Engineering evidence</h2>
+<ul>
+<li><a href="https://github.com/bmar1/nest/blob/31eb8e665410e89923b325d9494f0d794437fd2f/src/main/java/com/nest/nestapp/service/SearchService.java#L261-L299">Nest scoring</a>: the fixture demonstrates a pending source, a partial result, a second poll and empty collection. Workers collect. A results poll can finalize after all sources finish or fail. The 140+ figure describes historical candidates ranked. Up to 20 are returned. The example uses preordered fixture IDs, not live listings.</li>
+<li><a href="https://github.com/bmar1/Plated/blob/dd877547bb14e2f1035ce153c6f42299e453d842/src/main/java/spring/demo/service/MealPlanService.java#L148-L205">Plated lookup order</a>: a price already in the plan avoids a database read. A fresh stored price avoids a network request. A failed refresh leaves the price unavailable. The local example makes zero real requests.</li>
+<li><a href="#baseline">Baseline fact ledger</a>: the page omits the ambiguous OPS 80% and 37% figures and the unconfirmed proxy outage. Sikh Sparks describes the target audience. Workshop registrations, group membership and per-term reach are distinct.</li>
+</ul>
+<h2>Verification</h2>
+<p>TypeScript, Vite, ESLint, command checks and <code>git diff --check</code> passed. <a href="../../portfolio-site/tests/portfolio.spec.ts">46 browser checks</a> passed on both the development server and an isolated production preview. They cover the four lab routes, keyboard and touch paths, 320–1920 px widths, motion settings, image failures, disabled JavaScript and a blocked built entry script. The two live project links, both repositories and AWS Seneca returned HTTP 200 on HEAD requests.</p>
+<p>Sampled hero copy, controls and navigation against rendered backdrops on all three city views at 320, 390, 768, 1280, 1440, 1920 and 2560 px. Samples met 4.5:1 for normal text and 3:1 for large text. This was a targeted check, not a full accessibility audit.</p>
+<h2>Production samples</h2>
+<p>Main JavaScript fell from <strong>124.27 to 87.58 kB gzip</strong>. CSS changed from 25.97 to 30.17 kB gzip. The higher-resolution city and lab imagery bring the initial desktop transfer to 1.90 MB, up 0.16 MB from the original site. The original scroll reel alone occupied 3,913 px at 1440 × 900. The entire new Community section occupies 813 px.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Viewport</th>
+<th>FCP / LCP default</th>
+<th>FCP / LCP reduced</th>
+<th>Initial resources, before → after</th>
+<th>Page height, before → after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1440 × 900</td>
+<td>432 / 432 ms</td>
+<td>892 / 892 ms</td>
+<td>1.74 → 1.90 MB</td>
+<td>8,794 → 5,362 px</td>
+</tr>
+<tr>
+<td>768 × 1024</td>
+<td>492 / 492 ms</td>
+<td>300 / 300 ms</td>
+<td>1.65 → 1.75 MB</td>
+<td>10,343 → 7,720 px</td>
+</tr>
+<tr>
+<td>390 × 844</td>
+<td>220 / 372 ms</td>
+<td>356 / 356 ms</td>
+<td>1.50 → 1.48 MB</td>
+<td>10,613 → 8,009 px</td>
+</tr>
+</tbody>
+</table></div>
+<p>Same local Windows device and headless Chromium setup as the <a href="#baseline">baseline</a>. One fresh context per cell, no throttling. Resource timing excludes HTML. All six captures ran without console or page errors. The sum of observed layout shifts without recent input stayed below 0.0014 per run.</p>
+<p>A separate desktop trace of the Toronto cut recorded 35 animation-frame callbacks in 733 ms, ten gaps over 25 ms, two layouts and 18 paint events. This falls short of a steady 60 Hz in headless Chromium. One rain layer runs while the hero is visible and resting with motion enabled. It pauses offscreen and during transfers. Reduced motion had zero running animations at rest. The six photo holds now total 21.6 seconds plus decode time. These lab observations do not establish field performance or sustained device frame rates.</p>
+<h2>Before publication</h2>
+<ol>
+<li>Confirm whether Summer 2027 means a co-op, full-time work or both, and the earliest start month. The current page says “Available Summer 2027.”</li>
+<li>Confirm the classification of Liza Bilal Enterprise (Dec 2025–Apr 2026). The previous site lists Software Engineer, while the supplied one-page résumé omits this role. The site keeps the existing title and describes the reporting API without unconfirmed measurements.</li>
+<li>Try a physical phone and time a first-time reader finding an outcome and contact route. Only emulation was available here.</li>
+</ol>
+<h2>Run locally</h2>
+<p>Run the following in PowerShell from <code>portfolio-site</code> in the sibling checkout. The review preview uses port 4183. The production test runner launches its own server on 4187.</p>
+<pre><code class="language-powershell">npm.cmd run lint
+npm.cmd run check
+npm.cmd run build
+npm.cmd test -- --workers=3 --reporter=list
+$env:PLAYWRIGHT_PREVIEW = '1'
+npm.cmd test -- --workers=3 --reporter=list
+Remove-Item Env:PLAYWRIGHT_PREVIEW
+npm.cmd run preview -- --host 127.0.0.1 --port 4183 --strictPort
+</code></pre>
+<p><a href="#plan">Approved plan</a> · <a href="#baseline">Baseline and tool setup</a> · <a href="../../portfolio-site/public/assets/Bilal_Umar_Resume_SWE.pdf">Résumé</a></p>
+</article>
+<div class="book" id="plan" hidden><aside aria-label="Contents">
+<p>Direction</p><a href="#overview">Concept</a><a href="#reviews">Four perspectives</a><a href="#motion">Motion direction</a>
+<p>Eight phases</p><a href="#phase-1"><span>01</span>Foundation</a><a href="#phase-2"><span>02</span>Art direction</a><a href="#phase-3"><span>03</span>Hero</a><a href="#phase-4"><span>04</span>Experience</a><a href="#phase-5"><span>05</span>Projects</a><a href="#phase-6"><span>06</span>Community</a><a href="#phase-7"><span>07</span>Contact</a><a href="#phase-8"><span>08</span>Release checks</a>
+<a href="#decisions">Decisions for Bilal</a>
+</aside><article><h1>Night City Express: the 501 connection</h1>
+<p><strong>Approved 501 connection plan · Implemented locally · 25 December 2026</strong></p>
+<p><strong>Approved stills:</strong> <a href="#hero">Hero</a> · <a href="#ops">OPS map</a> · <a href="#nest">Nest search</a>. <a href="#hero">Compare before, mockup and build</a>.</p>
+<p>This records the original scope and acceptance criteria. Bilal approved the OPS opening and all eight phases. See the <a href="#results">implementation and review results</a> and <a href="#baseline">baseline and evidence</a>. Starting point: <a href="https://github.com/bmar1/portfolio/commit/114b79a7865093aa50a67371bac5b7e7316265bf"><code>114b79a</code></a>, <a href="https://bilalumar.dev/">bilalumar.dev</a>.</p>
+<p><strong>Revision after Bilal’s first preview:</strong> the <a href="#hero">hero</a> now uses the 4K source, separate city shots, rain and forming type. The <a href="#community">Community recording</a> includes a point-cloud organizer layer. The first edit’s eight-second total was too fast for the captions: the revised six shots hold for 21.6 seconds in total. The <a href="#results">handoff</a> records both rounds of critique and supersedes the prototype timings below.</p>
+<h2 id="overview">The impression to leave</h2>
+<p>Bilal builds backend systems in Toronto. He can show you what happens when a system breaks, explain the trade-off he made, and teach a room of students how to ship something.</p>
+<p><strong>The idea:</strong> the train in Bilal's skyline can take you from Night City to the 501 Queen streetcar. Its route becomes an employment map, branches into the systems behind two businesses advertised above Spadina, and ends at a real workshop and a call home. Visitors can jump directly to any stop. The site remembers the last project they explored during this visit and offers its engineering story again at Contact.</p>
+<p>Two ways through <strong>one page</strong>, with the same facts and links:</p>
+<ul>
+<li><strong>Skim:</strong> read the role and location, jump to Experience, see the strongest result at each job, compare both projects, open the résumé or contact Bilal. No required playback, mode selection, command, hover or puzzle.</li>
+<li><strong>Explore:</strong> change cities, follow an employer's route, interrupt a simulated search, compare a cached grocery price with a fresh lookup, inspect the workshop from the organizer's perspective and discover the cat.</li>
+</ul>
+<p>The first prototype after approval should connect <strong>hero → OPS → Nest</strong> on desktop and phone. It tests the experience end to end before investing in all the artwork. The most important question: does a visitor remember both a personal detail and an engineering decision?</p>
+<h2 id="reviews">How the four reviews shape every phase</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Reviewer</th>
+<th>Task, without coaching</th>
+<th>Evidence of success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recruiter</td>
+<td>Start on a phone. Who is this? What did he ship? When is he available? Share the résumé.</td>
+<td>Role and location identifiable in 5 seconds; one relevant result and a direct contact route within 20 seconds. Time with people; treat agent critiques as predictions.</td>
+</tr>
+<tr>
+<td>Cyberpunk enthusiast</td>
+<td>Ride the line, follow a callback and find something specific to Bilal.</td>
+<td>Can explain the Toronto connection and a choice that changed the scene. References make sense even if the game vocabulary is removed.</td>
+</tr>
+<tr>
+<td>Motion designer</td>
+<td>Watch at normal speed, scrub the cuts, then interrupt every sequence.</td>
+<td>One clear focal point per shot. Legible first, middle and resting frames; no competing loop, flash, layout jump or delayed action.</td>
+</tr>
+<tr>
+<td>Senior software engineer</td>
+<td>Trace one claim to its source. Trigger a partial failure, backtrack and reload.</td>
+<td>Can explain the real architecture and its limitations. The example, copy and repository agree. Navigation, focus and performance survive interruption.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Review protocol:</strong> after each slice, give the four reviewers the same build, a cold link and their task independently. Ask for one thing remembered, one friction point with a screenshot/timecode or source line, and the smallest correction. Resolve wrong claims and blocked access first. Keep the more expressive treatment when both versions are equally clear. Recheck the affected journey after each fix.</p>
+<h2 id="motion">Motion direction</h2>
+<p><strong>Mood:</strong> electric, precise, personal. <strong>Surface:</strong> silent, interactive web on touch, mouse and keyboard. <strong>Energy:</strong> kinetic and sharp; use short bursts followed by still reading time. The city change is the signature reveal. It only plays on request.</p>
+<p>Adapted from iArt's <a href="https://github.com/iart-ai/motion-skills/blob/master/skills/motion-art-direction/references/direction-playbook.md">motion direction playbook</a> and <a href="https://github.com/iart-ai/motion-skills/tree/master/skills/animation-principles">animation principles</a>. Timings are prototype targets, not loading requirements.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Working rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pulse</td>
+<td>40 ms unit. Feedback 120 ms, panel changes 240 ms, scene moves 480–800 ms. Stagger decorative parts by 40 ms. Leave at least 320 ms of rest between autonomous beats. Input always interrupts.</td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>Land on <code>cubic-bezier(.16,1,.3,1)</code>; use <code>cubic-bezier(.65,0,.35,1)</code> for moving between two visible positions. Zero bounce on data and controls.</td>
+</tr>
+<tr>
+<td>Continuity</td>
+<td>Match a line across cuts: wordmark circuit → rail → route → signal path. Use a passing object to conceal the city swap. Never animate the full page between anchors.</td>
+</tr>
+<tr>
+<td>Depth</td>
+<td>One primary action; one supporting response; restrained ambient light. Limit UI travel to 16 px. Reserve large displacement for the train or scenery inside a clipped frame.</td>
+</tr>
+<tr>
+<td>Stillness</td>
+<td>Keep the name underneath its effects, body copy, numbers, links, focus outline and diagram labels stable. No rolling counters or repeated wordmark glitches. Stop nonessential activity offscreen and when the tab is hidden.</td>
+</tr>
+<tr>
+<td>Reduced motion</td>
+<td>Respect OS preference from first paint and provide a visible motion setting. Instantly select the final state, replace movement with labels and highlighted paths, present the workshop as stills, keep every outcome and control.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why these references:</strong> <a href="https://www.cyberpunk.net/en/news/49597/update-2-1-patch-notes">CDPR's NCART ride or fast travel</a> informs navigation. <a href="https://gdcvault.com/play/1027889/FPP-Storytelling-and-Player-as">Player-as-actor cinematics</a> inform the failure simulation. <a href="https://adamblumert.pl/work/cp2077">Adam Blumert's title and ad breakdown</a> informs original motion built from Bilal's wordmark and billboards. <a href="https://blog.siggraph.org/2021/08/cyberspaces-and-braindances-in-cyberpunk-2077.html">SIGGRAPH's interview with CDPR's technical artists</a> informs the two views of a single workshop.</p>
+<h2 id="phase-1">1. Foundation and evidence — complete</h2>
+<ol>
+<li>Start from a fresh clone on <code>redesign/501-connection</code>. Install skills for this project and restore dependencies from the lockfile. Record tool versions, source revision and setup paths.</li>
+<li>Build and run the existing lint, command and browser checks. Capture the production site at 390, 768 and 1440 px, including active interactions and reduced motion. Record the test conditions and limitations of any performance samples.</li>
+<li>Compare the shipped résumé with <code>src/content</code>, the two public project repositories and visible copy. Record conflicts and owner questions in the baseline. Defer edits until approval.</li>
+</ol>
+<p><strong>Review:</strong> recruiter identifies missing facts on first paint; fan inventories personal callbacks; motion designer records what already moves and for how long; engineer establishes reproducible checks and claim sources.</p>
+<p><strong>Exit:</strong> <a href="#baseline">Branch, tool inventory, before captures, fact ledger and test results</a>. Pause for Bilal here.</p>
+<h2 id="phase-2">2. Art direction, writing and a still prototype</h2>
+<p><strong>Deliverable:</strong> two compositions using the same true facts, at phone and desktop sizes. One opens with the OPS migration, one with the personal reason behind Nest. Both put a plain role, Toronto, résumé, availability and the next action within easy reach.</p>
+<blockquote>
+<p>I'm a backend developer in Toronto. I got tired of checking the same rental sites, so I built Nest.</p>
+</blockquote>
+<p>This is proposed copy. Compare it with “I build backend systems in Toronto. At Ontario Public Service, I moved 22 configuration screens to .NET and React.” Test what readers remember.</p>
+<ul>
+<li>Compare IBM Plex Sans against current Instrument Sans at 17–18 px, 1.5 line height, 50–65 characters per line on desktop. Try Rajdhani Semibold for short headings. Keep independent lettering inside the ads.</li>
+<li>Use near-black reading surfaces, warm white text, yellow for the primary action and cyan for routes. Reserve red for disruption, saturated magenta for street advertising and warmer light for people. Labels and shapes must also carry state.</li>
+<li>Draft the full copy deck before markup. Store outcomes once and reference them from previews, details and labs. Align metadata, pre-React content and React headings. Document any proposed changes to <code>DESIGN.md</code> separately.</li>
+</ul>
+<p><strong>Review:</strong> recruiter repeats the opening claim; fan recognizes Toronto from the scenery; motion designer approves the resting frames and visual hierarchy; engineer checks contrast, font cost and shared facts. Pick one composition to carry forward.</p>
+<h2 id="phase-3">3. Hero — the impossible commute</h2><a class="see" href="#hero">View Hero mockup →</a>
+<p><strong>Where:</strong> <code>index.html</code>, <code>src/sections/Hero.tsx</code>, <code>src/components/{NcartTrain,SiteNav}.tsx</code>, <code>src/styles/express.css</code>, legacy <code>.wordmark-idle</code> in <code>src/index.css</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Beat</th>
+<th>Primary action</th>
+<th>Supporting detail / release</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First paint</td>
+<td>Render the existing skyline, name, plain introduction and working links.</td>
+<td>Preserve image dimensions and the no-JS résumé/email fallback.</td>
+</tr>
+<tr>
+<td>0–240 ms</td>
+<td>A single cyan reflection catches the existing wordmark's right-hand circuit traces.</td>
+<td>Keep the underlying lettering legible.</td>
+</tr>
+<tr>
+<td>240–560 ms</td>
+<td>Hold the composition for reading.</td>
+<td>Both links are already usable.</td>
+</tr>
+<tr>
+<td>560–1,200 ms</td>
+<td>Train glides into the lower frame and parks its nose above the route marker.</td>
+<td>Leave the links clear, especially on phones where the train fills the frame.</td>
+</tr>
+<tr>
+<td>Choose Toronto</td>
+<td>A foreground pillar covers the skyline cut; the CN Tower and a 501 Queen silhouette emerge.</td>
+<td>Keep the controls anchored. Carry the destination into the project street scene; selecting Night City reverses the change.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Render the final frame on repeat visits, deep links and reduced motion. Keep embellishments decorative and cancelable. Reuse the current image set; prototype the streetcar as an original silhouette. If a new view is not decoded, keep the previous scene visible.</p>
+<p><strong>Review:</strong> recruiter opens the résumé during the first beat; fan spots the 501 change; motion designer checks the occlusion frame by frame; engineer stress-tests fast toggles, slow images and the handoff from static HTML to React. Block the built JS entry with scripting enabled: email and résumé must remain visible and work, just as they do with scripting disabled.</p>
+<h2 id="phase-4">4. Experience — follow the work</h2><a class="see" href="#ops">View OPS mockup →</a>
+<p><strong>Where:</strong> <code>Experience.tsx</code>, <code>DistrictMap.tsx</code>, <code>src/content/{experience,journey}.ts</code>, <code>src/utils/useHash.ts</code>.</p>
+<ul>
+<li>Retain OPS as the expanded role. Show employer, title, dates and one outcome per collapsed role; mark incoming work explicitly. Keep the planned track dashed. Replace repetitive prose and metric rows with a short introduction and two or three evidence-led bullets.</li>
+<li>Example: “I migrated 22 configuration screens to .NET and React for a ticketing system used by 120+ Ministry of Finance staff.” Follow with the verified testing workflow and review extension. Keep denominators and measurement caveats from the ledger.</li>
+<li>Let map pins and the list update one selection immediately. The train catches up within 480–800 ms. Interrupt from its current position. Use the district as fictional scenery, never an employer's address. Put the list first on mobile.</li>
+<li>Connect skills to evidence: the Sikh Sparks integration can link to Plated's data flow. Avoid cross-links with no demonstrable relationship.</li>
+</ul>
+<p><strong>Review:</strong> recruiter finds a result without touching the map; fan understands the planned track; motion designer checks switching mid-route; engineer tests direct links, keyboard focus, mobile scroll and history. At 768 px and either side of the stacked-layout breakpoint, every pin label and focus outline must fit.</p>
+<h2 id="phase-5">5. Projects — advertisements you can investigate</h2><a class="see" href="#nest">View Nest mockup →</a>
+<p><strong>Where:</strong> <code>Projects.tsx</code>, <code>src/content/{projects,journey}.ts</code>, <code>Modal.tsx</code>, <code>express.css</code>. Build Nest first to finish the prototype. Give both ads permanent names, plain descriptions, live and code links, and one compact outcome line. Put architecture behind <strong>How it works</strong>; save decisions and lessons for the full story.</p>
+<h3>Nest: “What if a listing site fails?”</h3>
+<p>Offer <strong>Run example</strong>, <strong>Fail one source</strong> and <strong>Reset</strong>. Use illustrative local fixtures, clearly labelled, without hitting the real market. Where the ad and diagram share a frame, match the apartment windows to the two collecting branches. On phones, tell the whole story inside the diagram: light two window-shaped nodes 40 ms apart, hold for 320 ms, then trace only the surviving branch on failure. Update the text immediately.</p>
+<ol>
+<li>One Toronto search dispatches collection tasks through RabbitMQ. A successful source contributes listings. A failed source ends with an explicit status; a slow source still delays finalization.</li>
+<li>Workers collect. The next results poll after all sources finish or fail triggers scoring in the API, protected by a database row lock. Show a readable status alongside the graphic. For a fixture with one failed source and 25 saved listings, an early poll says <code>PROCESSING</code>; repeated terminal polls yield one scoring pass and the same top 20. With no usable listings, show failure and retry.</li>
+<li>Optionally let the visitor prioritize budget or space. Verify the scoring model before showing numbers. Distinguish measured historical volume from the simulation and candidates ranked from results returned.</li>
+</ol>
+<h3>Plated: “Do we need another price lookup?”</h3>
+<p>The warm diner sign lights once and settles into the meal image. Follow one ingredient. <strong>Already in plan</strong> reuses the in-memory price and skips the database. On a local miss, <strong>Fresh stored price</strong> needs no external call; <strong>Expired price</strong> triggers one lookup. Show the call count. If refresh fails, mark the price unavailable rather than using the stale value. Keep recipe, nutrition and grocery pricing roles distinct. Confirm which integrations are live.</p>
+<p>Make the reverse-proxy outage a short optional before/after story, subject to Bilal confirming the incident. Show what broke and why removing that hop helped. Keep static file serving distinct from reverse proxying.</p>
+<p><strong>Review:</strong> recruiter explains both products without opening a modal; fan makes a choice with a visible consequence; motion designer tracks a single path through each branch; engineer compares final, partial and empty states with source. All examples must work instantly in still mode.</p>
+<h2 id="phase-6">6. Community — replay AWS 101</h2>
+<p><strong>Where:</strong> <code>Leadership.tsx</code>, <code>src/content/{leadership,journey}.ts</code>, <code>src/styles/reel.css</code>.</p>
+<p>Lead with founding Seneca's AWS group, the membership and resources secured. Give GDG its own result with the per-term timeframe. Replace the roughly 4.35-screen scroll commitment with a single in-flow group photo and optional <strong>Replay workshop</strong>.</p>
+<p>Direct an 8-second silent photographic edit from the six existing moments: room and welcome (0–2 s), mic and lab (2–5 s), Kahoot (5–6 s), group portrait (6–8 s). Match the room monitor to the final workshop screen. Keep faces clear; use genuine footage if supplied. Include pause, step, replay and static captions. No scroll lock.</p>
+<p>Switch between <strong>In the room</strong> and <strong>Behind the scenes</strong> without changing the moment. Pair the welcome slide with planning for beginners, the lab with the deployment goal, the group shot with organizing and growth. Distinguish registrations, attendees and members.</p>
+<p><strong>Review:</strong> recruiter gets the leadership results before playback; fan uncovers new context in the same memory; motion designer checks framing and holds; engineer verifies no hidden focusable controls, offscreen playback or upfront media load.</p>
+<h2 id="phase-7">7. Off the clock and Contact — call home</h2>
+<p><strong>Where:</strong> <code>OffGrid.tsx</code>, <code>Contact.tsx</code>, <code>TextPortrait.tsx</code>, <code>Terminal.tsx</code>, <code>call.css</code>.</p>
+<p>Use the photo of Bilal and his cat as the anchor. Arrange existing trail, gym and gaming material as personal objects around it. Prototype a room illustration only if it improves recognition over the photos. On phones, give each photo its own caption. Ask for a specific game, trail or routine before writing personal anecdotes.</p>
+<p>Resolve the route into the existing character portrait. Keep availability, copyable email, LinkedIn, GitHub and résumé visible immediately. Offer a contextual link back to the last explored project; use a plain work link on cold arrival. Let <code>cat</code> briefly put the actual cat in the portrait with a text response and a restore control.</p>
+<p><strong>Review:</strong> recruiter contacts Bilal without typing; fan recognizes the landlord joke; motion designer sees the opening visual echoed at rest; engineer verifies blocked clipboard, empty history, keyboard recall and reduced motion. At tablet width, put Copy on a separate line if needed so the email and résumé label remain readable.</p>
+<h2 id="phase-8">8. Independent critique and release checks</h2>
+<ol>
+<li>Repeat the four tasks above on the production build. Compare with Phase 1 at matching sizes and motion settings. Save findings by severity, evidence and fix. Include a real first-time reader for the timed skim.</li>
+<li>Run <code>npm run lint</code>, <code>npm run check</code>, <code>npm run build</code> and <code>npm test</code> inside <code>portfolio-site</code>. Update tests that lock old wording or scroll behavior to check the intended outcomes instead. The current suite targets the dev server. Run browser checks against a separate <code>vite preview</code> of the fresh build too, using its origin even for the hardcoded no-JS test. Verify hashed assets, <code>/lab</code>, <code>/braindance</code>, <code>/metro</code>, <code>/breach</code>, direct hashes, the two fallback cases, terminal and focus restoration.</li>
+<li>Inspect phone, tablet and desktop; test 320–1920 px, zoom, keyboard, touch, OS motion preference, mid-animation toggles, fast navigation and failed images. Check 4.5:1 for normal text and 3:1 for large text. Test on a real phone in addition to emulation.</li>
+<li>Profile on the same device and throttling as the baseline. Target smooth 60 Hz playback, no persistent offscreen work, LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms at the 75th percentile when field data exists. Report lab measurements separately. Defer secondary scenes if loading or input regresses.</li>
+<li>Return the comparison, remaining risks, evidence links and a preview for Bilal's decision. Deployment is separate.</li>
+</ol>
+<h2 id="decisions">Implementation boundaries and decisions for Bilal</h2>
+<p>Keep the existing React, TypeScript and Vite app. Let React own semantic state; use CSS for simple feedback, Framer Motion for current interactive transitions and GSAP only for sequences that need a timeline. Never let two engines write the same transform. Scope and clean up timelines. Load below-fold effects on demand. Keep facts readable independently of the drawing layer.</p>
+<p>The approved opening leads with OPS and uses Nest as the first interactive project. The workshop uses the existing photographs. See the <a href="#results">handoff</a> for facts still awaiting confirmation.</p>
+</article></div>
+<article id="baseline" hidden><h1>Phase 1 · Portfolio before the redesign</h1>
+<p>24 December 2026 · <a href="#plan">Approved plan</a> · <a href="https://github.com/bmar1/portfolio/commit/114b79a7865093aa50a67371bac5b7e7316265bf">Source <code>114b79a</code></a></p>
+<p>This is a historical snapshot. All references to the current build and source below describe the starting revision. <a href="#results">See the redesign results</a>.</p>
+<p><strong>Recommendation for review:</strong> open with the OPS migration and let the visitor break one source in a simulated Nest search. The current skyline, lettering and train already establish a distinctive setting. The first screen can do more to explain who Bilal is and what he shipped. The 501 Queen destination already exists on the train; the proposed route gives that detail a role beyond the hero.</p>
+<h2>See the current site</h2>
+<p><a href="before-390.jpg">Phone · 390 × 844</a> · <a href="before-768.jpg">Tablet · 768 × 1024</a> · <a href="before-1440.jpg">Desktop · 1440 × 900</a></p>
+<p>Read left to right: hero, experience, projects, community, off the clock, contact. Each image shows the section's entry viewport. The <a href="before-actions.jpg">interaction sheet</a> shows Toronto, Nest collection, Plated and the group photo. The <a href="before-motion.jpg">motion comparison</a> pairs default motion on the left with reduced motion on the right, at arrival and at the workshop finale.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Perspective</th>
+<th>Evidence from the current build</th>
+<th>What to test after approval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recruiter</td>
+<td>On a phone, Experience and Resume fit above the fold. The introduction mentions backend work but omits a direct job title, Toronto and availability. The expanded OPS description repeats its figures. The AWS results appear in the final workshop frame.</td>
+<td>Keep both links in view. Try the 22-screen migration as the opener. Time how quickly a first-time visitor finds a result, availability and contact.</td>
+</tr>
+<tr>
+<td>Cyberpunk enthusiast</td>
+<td>The 501 Queen sign, clickable district map, competing rooftop ads, landlord joke and typed portrait are specific to Bilal. Choosing Toronto changes the hero, but the choice currently ends there.</td>
+<td>Carry the destination into the next scene and let an action change the outcome of the project demo. Keep the direct jumps.</td>
+</tr>
+<tr>
+<td>Motion designer</td>
+<td>At 390 px the train spans the screen under the links. By the time the Nest diagram is visible, the billboard has scrolled away. The workshop takes 4.35 viewport heights in both motion modes.</td>
+<td>Give the train one clear stopping point. Stage the phone failure sequence entirely in the diagram. Lead with the group photo and offer playback by choice.</td>
+</tr>
+<tr>
+<td>Senior engineer</td>
+<td>The project stories diverge from public source in the scoring and price lookup paths. The site passes existing tests, yet a blocked entry bundle hides both fallback actions.</td>
+<td>Compare the demo states with the pinned code below. Exercise a failed script download as well as disabled JavaScript.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are review findings, not measured responses from first-time visitors. Two tablet details also need attention: at 768 px the Westbrook button reaches x = 773, clipping its label despite no document overflow. The email address and résumé extension break across lines beside the portrait.</p>
+<h2>Claim ledger</h2>
+<p>The <a href="../../portfolio-site/public/assets/Bilal_Umar_Resume_SWE.pdf">shipped résumé</a> matched the downloaded résumé byte for byte. It documents Bilal's claims; public code can establish control flow, but cannot establish user counts or workplace measurements.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Evidence and proposed treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hiring timeline</td>
+<td>Résumé: <strong>Infotech Research</strong>, incoming Software Engineer Intern, Winter 2027. <a href="../../portfolio-site/src/content/experience.ts">Roles</a> shortens the name to Infotech. The page gives August 2027 graduation and Summer 2027 availability. Confirm whether the search is for co-op, full-time or both, and recheck current employment before publication.</td>
+</tr>
+<tr>
+<td>Ontario Public Service</td>
+<td>Fall 2026, .NET and React, 22 backend configuration screens, platform serving 120+ Ministry of Finance users. The résumé says “80% of total”; the site says “80% of the platform.” Use 22 until the denominator is explicit. The résumé attributes two weeks saved to a verified repair workflow and 37% less PR review effort to an Azure DevOps extension. Ask what was measured, against which baseline and over what period.</td>
+</tr>
+<tr>
+<td>Sikh Sparks</td>
+<td><a href="../../portfolio-site/src/content/journey.ts">Main copy</a> claims adoption by 100+ organizations. The résumé says <strong>targeting</strong> 100+. Lead with publishing time falling from 4+ minutes to under 30 seconds per post and the 200+ daily messages consolidated.</td>
+</tr>
+<tr>
+<td>Liza Bilal Enterprise</td>
+<td>The site lists December 2025–April 2026, 200+ users, 22% faster initial load and 2+ hours saved weekly. This role is absent from the one-page résumé. Confirm the measurements with Bilal before featuring them.</td>
+</tr>
+<tr>
+<td>Nest</td>
+<td>The résumé reports 150+ searches, results in under 30 seconds and 140+ listings <strong>ranked</strong> per search. <a href="../../portfolio-site/src/content/projects.ts">Project copy</a> calls them returned results and describes separate worker scoring. The queue-mode API returns up to <strong>20</strong>. Keep observed volume distinct from an example run or guarantee.</td>
+</tr>
+<tr>
+<td>Plated</td>
+<td>The résumé reports 100+ users, 400+ recipes and 86% test coverage. It describes three data types, not three recipe feeds. Confirm coverage scope, which integrations are active, and the <a href="../../portfolio-site/src/content/projects.ts">reverse-proxy incident</a> before treating the numbers as current or describing the outage.</td>
+</tr>
+<tr>
+<td>Community</td>
+<td>Résumé: founded Seneca's AWS group, 90+ members, 20+ certification vouchers and $400+ in AWS credits. The <a href="../../portfolio-site/src/content/journey.ts">workshop notes</a> give 60 signups, not attendance, and 93 Meetup members by December. <a href="../../portfolio-site/src/content/leadership.ts">GDG</a>: former president, 3+ workshops, 120+ students <strong>per term</strong>. Keep membership, registrations and attendance separate.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Two engineering stories checked against source</h3>
+<ul>
+<li><strong>Nest:</strong> <a href="https://github.com/bmar1/nest/blob/31eb8e665410e89923b325d9494f0d794437fd2f/src/main/java/com/nest/nestapp/service/SearchService.java#L161-L189">Polling and top 20</a> · <a href="https://github.com/bmar1/nest/blob/31eb8e665410e89923b325d9494f0d794437fd2f/src/main/java/com/nest/nestapp/service/SearchService.java#L261-L299">Locked finalization</a>. In queue mode a slow source delays the result even while the others continue collecting. Once each task is <code>DONE</code> or <code>FAILED</code>, a results poll can finalize the job and score once. With no usable listings the job fails.</li>
+<li><strong>Plated:</strong> <a href="https://github.com/bmar1/Plated/blob/dd877547bb14e2f1035ce153c6f42299e453d842/src/main/java/spring/demo/service/MealPlanService.java#L148-L205">Lookup order and refresh</a>. A local hit bypasses the database. A fresh database value avoids an external lookup. An expired value triggers a refresh; failure returns an empty result. The <a href="https://github.com/bmar1/Plated/blob/dd877547bb14e2f1035ce153c6f42299e453d842/README.md#L184-L186">README</a> names TheMealDB, Walmart and Nutritionix. <a href="https://github.com/bmar1/Plated/blob/dd877547bb14e2f1035ce153c6f42299e453d842/src/main/java/spring/demo/service/NutritionService.java#L1-L4">NutritionService</a> marks the Nutritionix service deprecated.</li>
+</ul>
+<h2>Current motion inventory</h2>
+<p>Durations below come from source. Stills show framing and end states, not playback quality.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Scene</th>
+<th>Behavior at the starting revision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../portfolio-site/src/sections/Hero.tsx">Hero</a></td>
+<td>Train enters over 2,100 ms and replays on pointer selection. Scrolling maps to 55% train travel and 10% skyline drift. Other views mount after 2 seconds or on selection. City opacity changes over 600 ms. The <a href="../../portfolio-site/src/index.css">wordmark</a> has a 7-second repeating glitch cycle.</td>
+</tr>
+<tr>
+<td><a href="../../portfolio-site/src/components/DistrictMap.tsx">District map</a></td>
+<td>Draws near the viewport. A selection interpolates along the route from the current position over <code>min(1200, 420 + 1.3 × distance)</code> ms, or snaps with reduced motion.</td>
+</tr>
+<tr>
+<td><a href="../../portfolio-site/src/styles/express.css">Billboards and panels</a></td>
+<td>600 ms sign shift, 400 ms facade filter, 240 ms story entrance and a repeating 900 ms flow on active paths.</td>
+</tr>
+<tr>
+<td><a href="../../portfolio-site/src/sections/Leadership.tsx">AWS 101</a></td>
+<td>Six scroll-linked photos. The reel spans <code>100 + (5 + 0.4) × 62 = 434.8svh</code>. Reduced motion switches the wipes to cuts while retaining the full scroll distance.</td>
+</tr>
+<tr>
+<td><a href="../../portfolio-site/src/styles/call.css">Holocall</a></td>
+<td>The <a href="../../portfolio-site/src/components/TextPortrait.tsx">portrait</a> samples a photo into letters on canvas. The figure and beam have a 6-second loop. The heading caret runs six 1.1-second cycles. Contact links are independent of terminal commands.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Build and browser baseline</h2>
+<p><strong>Checkout:</strong> <code>portfolio-cinematic</code> on <code>redesign/501-connection</code>. Run commands from <code>portfolio-site</code>. The original checkout is the sibling directory <code>../portfolio</code> on <code>main</code>.</p>
+<p>Windows · Node 24.12.0 · npm 11.6.2 · Vite 7.3.1 · Playwright 1.65.0 · headless Chromium 158.0.8127.18.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm.cmd ci --no-audit --no-fund</code></td>
+<td>205 packages installed from the existing lockfile.</td>
+</tr>
+<tr>
+<td><code>npm.cmd run lint</code> · <code>npm.cmd run check</code></td>
+<td>ESLint and terminal command checks passed.</td>
+</tr>
+<tr>
+<td><code>npm.cmd run build</code></td>
+<td>TypeScript and Vite passed. Main JS 379.68 kB (124.27 kB gzip); CSS 128.72 kB (25.97 kB gzip).</td>
+</tr>
+<tr>
+<td><code>npm.cmd test -- --reporter=list --workers=3</code></td>
+<td>30 passed. <a href="../../portfolio-site/playwright.config.ts">Playwright config</a> uses the development server. The <a href="../../portfolio-site/tests/portfolio.spec.ts#L22-L28">no-JS test</a> points directly to port 5173.</td>
+</tr>
+<tr>
+<td>Separate production preview</td>
+<td>Playwright captured 11 states per viewport and preference, 66 images in total. All six normal capture runs completed without page or console errors. The separate bundle-failure probe below intentionally blocked a request.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Failure probe.</strong> On the built <code>/</code> at 768 px, a normal load showed Experience and Resume. Disabling scripting showed Email me and Resume. Allowing inline scripting but aborting <code>/assets/index-3dWFLBvk.js</code> left neither link visible. <a href="../../portfolio-site/index.html#L45-L49">The inline script</a> hides the actions before React starts. The app uses <code>createRoot</code> to replace the static markup.</p>
+<p><strong>Local lab sample.</strong> One fresh browser context per cell, default then reduced motion, desktop first. No CPU or network throttling. Viewport sizes in CSS pixels, not physical devices. Sampled after fonts were ready, an arrival screenshot and about 2.4 seconds of waits, before scrolling.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Viewport</th>
+<th style="text-align:right">FCP / LCP, default</th>
+<th style="text-align:right">FCP / LCP, reduced</th>
+<th style="text-align:right">Initial resources</th>
+<th style="text-align:right">Page / reel height</th>
+<th style="text-align:right">Résumé bottom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1440 × 900</td>
+<td style="text-align:right">308 / 640 ms</td>
+<td style="text-align:right">136 / 220 ms</td>
+<td style="text-align:right">1.74 MB</td>
+<td style="text-align:right">8,794 / 3,913 px</td>
+<td style="text-align:right">650 px</td>
+</tr>
+<tr>
+<td>768 × 1024</td>
+<td style="text-align:right">128 / 304 ms</td>
+<td style="text-align:right">148 / 260 ms</td>
+<td style="text-align:right">1.65 MB</td>
+<td style="text-align:right">10,343 / 4,452 px</td>
+<td style="text-align:right">611 px</td>
+</tr>
+<tr>
+<td>390 × 844</td>
+<td style="text-align:right">112 / 220 ms</td>
+<td style="text-align:right">68 / 196 ms</td>
+<td style="text-align:right">1.50 MB</td>
+<td style="text-align:right">10,613 / 3,670 px</td>
+<td style="text-align:right">662 px</td>
+</tr>
+</tbody>
+</table></div>
+<p>Resource totals sum <code>PerformanceResourceTiming.transferSize</code>, excluding the HTML document. The sum of observed layout shifts without recent input was 0 on desktop and tablet, about 0.0002 on phone. At the sample point <code>document.getAnimations()</code> reported 13 entries by default and zero with reduced motion. The train changed position only in the default runs. These observations do not measure frame rate, field Core Web Vitals or the speed benefit of a motion preference.</p>
+<p>Raw JPGs, JSON samples and the local capture helper live in ignored <code>docs/cinematic/captures.local/</code>. The stand-alone Taste browser inspector stopped after the first frame; the sheets and measurements above come from the completed Playwright preview. A separate Taste source-style scan flagged 62 failures and two warnings, including intentional brand choices. Treat those as design review prompts, separate from ESLint.</p>
+<h2>Project tools</h2>
+<p>OpenCode's project list reports <strong>46</strong> skills under <code>.agents/skills</code>: 13 existing Taste skills plus 33 additions. <a href="../../portfolio-site/skills-lock.json">The v2 lockfile</a> records sources and versions. The CLI refreshed the stored hashes for the original entries; their tracked files have no changes. A frozen install dry run recognized all 46.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th style="text-align:right">Added</th>
+<th>Use in this proposal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/iart-ai/motion-skills">iArt motion-skills</a></td>
+<td style="text-align:right">10</td>
+<td>Full core collection. Motion direction and animation principles inform the focal point, timing grid and resting frames.</td>
+</tr>
+<tr>
+<td>iArt web animation, motion design, kinetic typography and map collections</td>
+<td style="text-align:right">13</td>
+<td>Web transitions, reduced motion, frame budgets, ASCII, wordmark, composition, color, type and route movement.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/greensock/gsap-skills">GreenSock GSAP skills</a></td>
+<td style="text-align:right">8</td>
+<td>Timeline ownership, responsive cleanup and performance review.</td>
+</tr>
+<tr>
+<td>Hallmark and Impeccable</td>
+<td style="text-align:right">2</td>
+<td>Layout and interface critique.</td>
+</tr>
+<tr>
+<td>Desloppify, installed separately</td>
+<td style="text-align:right">1</td>
+<td>OpenCode skill document v7 at <code>.opencode/skills/desloppify/SKILL.md</code>. Tool 1.0 via uv 0.13.15 and managed Python 3.12.16.</td>
+</tr>
+</tbody>
+</table></div>
+<p>That makes <strong>34 added skills</strong>. To restore the ignored copies from <code>portfolio-site</code> on a fresh Windows checkout with these setup files:</p>
+<pre><code class="language-powershell">npx.cmd --yes skills@1.12.2 install --agent opencode --frozen-lockfile --no-telemetry
+uvx --managed-python --python 3.12 --from desloppify==1.0 desloppify update-skill opencode
+</code></pre>
+<p><strong>Review point:</strong> choose the opening emphasis, confirm the Summer 2027 role type and the OPS measurements, and indicate whether there is usable workshop footage. The proposed edit also works with the existing photographs.</p>
+</article>
+<div class="gallery" hidden>
+<div class="tabs"><nav aria-label="Scenes"><a href="#hero">Hero</a><a href="#ops">OPS map</a><a href="#nest">Nest</a><a href="#community">Community</a></nav>
+<div class="compare" role="group" aria-label="Compare frames"><button type="button">Before</button><button type="button">Mockup</button><button type="button">First build</button><button type="button">Built</button><button type="button">Scan</button></div></div>
+<a class="frame" target="_blank" rel="noopener" aria-label="Open full-size image"><img id="built" alt=""><img id="initial" hidden alt=""><img id="proposed" hidden alt=""><img id="current" hidden src="before-1440.jpg" alt="Original portfolio section"><img id="scan" hidden src="after-scan.jpg" alt="Behind the scenes: cyan points trace the workshop group portrait. The organizer’s note describes how the group grew from 18 to 93 members."></a>
+<div class="below"><span aria-live="polite"></span><a></a></div>
+</div></main>
+<script>
+const scenes={
+ hero:[3,12,12,"City Center comes from the original 4K skyline. The 501 crosses the foreground below the name, role and OPS result."],
+ ops:[4,744,12,"The selected employer and station share a highlight. A dashed track keeps incoming work distinct."],
+ nest:[5,12,474,"In this simulation one source fails. The other saves 25 listings, and the API returns the top 20."],
+ community:[6,744,474,"The AWS 101 recording opens on the group portrait. Choose Scan to see what the organizer sees."]
+}
+const originals={hero:"The original skyline and NCART train.",ops:"The original employment map, with Ontario Public Service selected.",nest:"The original Nest billboard and search diagram.",community:"The workshop originally advanced as visitors scrolled through the classroom."}
+const first={hero:"The first build blended the CN Tower into the City Center skyline.",community:"The first build replaced the scroll sequence with a short optional replay."}
+const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const book=q('.book'), audit=q('#baseline'), gallery=q('.gallery'), after=q('#proposed'), before=q('#current'), built=q('#built'), results=q('#results')
+function select(group,id) {
+  all(group+' a').forEach(el=>el.hash==='#'+id ? el.setAttribute('aria-current','location') : el.removeAttribute('aria-current'))
+}
+let view=3
+function compare(selected) {
+  view=selected
+  const frames=[before,after,q('#initial'),built,q('#scan')]
+  frames.forEach((el,i)=>el.hidden=i!==selected)
+  q('.frame').href=frames[selected].src
+  q('.below span').textContent=frames[selected].alt
+  all('.compare button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)))
+}
+all('.compare button').forEach((b,i)=>b.onclick=()=>compare(i))
+function show(){
+  const key=location.hash.slice(1)||'results'
+  const scene=Object.hasOwn(scenes,key) ? scenes[key] : null
+  audit.hidden=key!=='baseline'
+  results.hidden=key!=='results'
+  gallery.hidden=!scene
+  book.hidden=!gallery.hidden||!audit.hidden||!results.hidden
+  select('header nav',scene?'hero':key==='baseline'||key==='results'?key:'plan')
+  select('aside',key==='plan'?'overview':key)
+  if(scene){
+    select('.tabs nav',key)
+    const [phase,x,y,caption]=scene
+    const buttons=all('.compare button')
+    buttons[1].hidden=key==='community'
+    buttons[2].hidden=!['community','hero'].includes(key)
+    buttons[4].hidden=key!=='community'
+    if(!buttons[1].hidden)after.src='mock-'+key+'.jpg'
+    if(!buttons[2].hidden)q('#initial').src='first-'+key+'.jpg'
+    q('#initial').alt=first[key]||''
+    before.alt=originals[key]
+    after.alt='Approved design concept: '+q('.tabs [aria-current]').textContent
+    built.src='after-'+key+'.jpg'
+    built.alt=caption
+    before.style.left=-x/7.2+'%'
+    before.style.top=-y/4.5+'%'
+    q('.below a').href='#phase-'+phase
+    q('.below a').textContent='Read phase '+phase+' →'
+    compare(buttons[view].hidden?3:view)
+  }
+  if(!book.hidden && key!=='plan' && document.getElementById(key))document.getElementById(key).scrollIntoView()
+  else window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',show)
+show()
+</script></body></html>
