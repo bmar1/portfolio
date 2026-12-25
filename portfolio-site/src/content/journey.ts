@@ -1,58 +1,10 @@
-/**
- * Copy for the main site's Night City presentation. Names, dates, links, and
- * numbers stay in experience.ts, projects.ts, and leadership.ts, which the lab
- * routes share. This file only adds what the main page says around them.
- */
-
 export type ProjectId = 'nest' | 'plated'
 
-export interface Stop {
-  /** Matches Role.id */
-  id: string
-  district: string
-  story: string
-  /** Ownership and the numbers that came with it. */
-  standout?: string
-  tech?: string
-  link?: { project: ProjectId; label: string }
-}
-
-export const STOPS: Stop[] = [
-  {
-    id: 'infotech',
-    district: 'Westbrook',
-    story: 'I start in Winter 2027. More once I’m there.',
-  },
-  {
-    id: 'ops',
-    district: 'City Center',
-    story:
-      'I rebuilt a ministry ticketing platform in .NET and React, moving 22 backend screens for 120+ Ministry of Finance users.',
-    standout:
-      'I owned the pace of that migration. An agentic workflow with repair loops pulled the schedule in by 2 weeks, and an Azure DevOps extension I designed cut PR review effort by 37%.',
-    tech: 'ASP.NET / React / Azure DevOps',
-    link: { project: 'nest', label: 'More APIs in Nest' },
-  },
-  {
-    id: 'sikh-sparks',
-    district: 'Watson',
-    story:
-      'I built the posting and inbox tools 100+ organizations use, hiding 3+ social APIs behind one Spring Boot service.',
-    standout:
-      'Publishing dropped from 4+ minutes to under 30 seconds. I also pulled 200+ daily messages into one inbox, and locked each organization’s data behind Spring Security and JWTs.',
-    tech: 'Spring Boot / Meta APIs',
-    link: { project: 'plated', label: 'Same idea in Plated' },
-  },
-  {
-    id: 'liza-bilal',
-    district: 'Heywood',
-    story:
-      'I shipped a client site on AWS, then built the internal reporting API behind it.',
-    standout:
-      'The site reached 200+ users. I cut initial load time by 22%, and the reporting API saved 2+ hours of admin work every week.',
-    tech: 'Express / AWS',
-    link: { project: 'plated', label: 'More AWS in Plated' },
-  },
+export const STOPS = [
+  { id: 'infotech', district: 'Westbrook' },
+  { id: 'ops', district: 'City Center' },
+  { id: 'sikh-sparks', district: 'Watson' },
+  { id: 'liza-bilal', district: 'Heywood' },
 ]
 
 export interface Board {

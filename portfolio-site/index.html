@@ -3,15 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Bilal Umar — software developer in Toronto. Spring Boot, AWS, and the adapter layers nobody screenshots. Seneca CPA '27, Ontario Public Service Fall '26." />
+    <meta name="description" content="Bilal Umar, backend developer in Toronto. Explore my .NET and React work at Ontario Public Service, rental search pipeline and AWS workshops at Seneca." />
     <meta name="theme-color" content="#050508" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" href="/assets/express/wordmark-760.webp" media="(max-width: 760px)" fetchpriority="high" />
     <link rel="preload" as="image" href="/assets/express/wordmark.webp" media="(min-width: 761px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/assets/express/skyline-1280.webp" media="(max-width: 760px)" />
-    <link rel="preload" as="image" href="/assets/express/skyline-1920.webp" media="(min-width: 761px)" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-sans-variable.woff2" crossorigin />
-    <title>Bilal Umar</title>
+    <title>Bilal Umar | Backend developer in Toronto</title>
   </head>
   <body>
     <!-- The hero's words, painted before React loads and replaced by it. Keep in step with src/sections/Hero.tsx. -->
@@ -20,9 +18,10 @@
         <main>
           <section class="hero-x">
             <div class="hero-x__views">
-              <picture>
-                <source media="(max-width: 760px)" srcset="/assets/express/skyline-1280.webp" />
-                <img src="/assets/express/skyline-1920.webp" alt="" width="1920" height="1080" />
+              <picture class="skyline" data-city="City Center">
+                <source media="(max-width: 760px) and (orientation: portrait)" srcset="/assets/express/center-portrait.webp" />
+                <source media="(min-resolution: 1.4dppx), (min-width: 2000px), (min-height: 1220px)" srcset="/assets/express/center-uhd.webp" />
+                <img src="/assets/express/center-hd.webp" alt="" width="1920" height="1080" fetchpriority="high" />
               </picture>
             </div>
             <div class="wrap hero-x__copy">
@@ -32,7 +31,9 @@
                   <img src="/assets/express/wordmark.webp" alt="Bilal Umar" width="1400" height="700" class="wordmark" fetchpriority="high" />
                 </picture>
               </h1>
-              <p>I own the backend work that has to hold up.<br />Then I prove what changed.</p>
+              <p class="hero-x__role">Backend developer in <span class="signal">Toronto.</span></p>
+              <p>At Ontario Public Service, I migrated 22 configuration screens to .NET and React two weeks early.</p>
+              <span class="availability">Available Summer 2027</span>
               <div class="hero-x__actions">
                 <a class="cta" href="mailto:bilalu4540@gmail.com">Email me</a>
                 <a class="plain" href="/assets/Bilal_Umar_Resume_SWE.pdf">Resume</a>
@@ -44,7 +45,6 @@
     </div>
     <script>
       if (location.pathname.replace(/\/+$/, '')) document.getElementById('root').textContent = ''
-      else document.querySelector('.hero-x__actions').style.visibility = 'hidden'
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

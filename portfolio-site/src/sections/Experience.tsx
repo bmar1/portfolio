@@ -1,97 +1,82 @@
 import { useCallback, useState } from 'react'
 import { ArrowDown, ChevronDown } from 'lucide-react'
 import DistrictMap from '../components/DistrictMap'
-import { ROLES } from '../content/experience'
+import SignalText from '../components/SignalText'
+import { MIGRATION, ROLES } from '../content/experience'
 import { STOPS } from '../content/journey'
-import { getScrollBehavior } from '../utils/motion'
-import { useHashTarget } from '../utils/useHash'
+import { selectHash, useHashTarget } from '../utils/useHash'
+import type { City } from './Hero'
 
 const JOBS = STOPS.map((stop) => ({ ...ROLES.find((r) => r.id === stop.id)!, ...stop }))
-const IDS = JOBS.map((j) => j.id)
-const PINS = JOBS.map(({ id, district, org }) => ({ id, district, org }))
+const IDS = ['experience', ...JOBS.map((j) => j.id)]
 
-export default function Experience() {
+export default function Experience({ still, city }: { still: boolean; city: City }) {
   const [active, setActive] = useState('ops')
-  useHashTarget(IDS, useCallback((id: string) => setActive(id), []))
+  useHashTarget(IDS, useCallback((id: string) => setActive(id === 'experience' ? 'ops' : id), []))
 
-  const selectFromMap = (id: string) => {
+  const select = (id: string, fromMap = false) => {
+    selectHash(id)
     setActive(id)
-    // On a phone the map sits below the list, so bring the role back into view.
-    if (!window.matchMedia('(max-width: 760px)').matches) return
-    const title = document.querySelector<HTMLElement>(`#${id} button`)
-    title?.focus({ preventScroll: true })
-    title?.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' })
+    // Wait for the old story to collapse before locating the new heading.
+    requestAnimationFrame(() => {
+      const title = document.querySelector<HTMLElement>(`#${id} button`)
+      if (!title) return
+      const box = title.getBoundingClientRect()
+      if (fromMap && matchMedia('(max-width: 960px)').matches) title.focus({ preventScroll: true })
+      if (box.top < 86 || box.bottom + 110 > innerHeight) title.scrollIntoView({ block: 'start' })
+    })
   }
 
   return (
     <section id="experience" className="work" aria-labelledby="experience-heading">
-      <DistrictMap active={active} stops={PINS} onSelect={selectFromMap} />
       <div className="wrap">
         <div className="work__list">
-          <h2 id="experience-heading">Experience</h2>
-          <p id="about" className="work__intro">
-            I’m studying Computer Programming &amp; Analysis at Seneca, graduating August 2027. Here’s where I’ve worked, and what’s next.
-          </p>
+          <h2 id="experience-heading"><SignalText>Experience</SignalText></h2>
+          <p id="about">Computer Programming &amp; Analysis at Seneca Polytechnic · Graduating August 2027</p>
           {JOBS.map((job) => {
             const open = active === job.id
+            const ops = job.id === 'ops'
             return (
-              <article key={job.id} id={job.id} className="job" data-open={open || undefined}>
+              <article key={job.id} className="job" id={job.id} data-open={open || undefined}>
                 <h3>
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={`${job.id}-story`}
-                    onClick={() => setActive(job.id)}
-                  >
-                    {job.logo ? (
-                      <img src={job.logo} alt="" width={48} height={48} />
-                    ) : (
-                      <span className="job__dot" aria-hidden />
-                    )}
+                  <button type="button" aria-expanded={open} aria-controls={`${job.id}-story`}
+                    onClick={() => select(job.id)}>
                     <span className="job__org">{job.org.replace(' Enterprise Inc.', ' Enterprise')}</span>
                     <span className="job__date">{job.dates.replace('Incoming ', '')}</span>
-                    <span className="job__title">
-                      {job.title}
-                      {job.upcoming && <em>Incoming</em>}
-                    </span>
-                    {!open && job.outcomes[0] && (
-                      <span className="job__proof">
-                        <b>{job.outcomes[0].value}</b> {job.outcomes[0].label}
-                      </span>
-                    )}
+                    <span className="job__title">{job.title}{job.upcoming && <em>Incoming</em>}</span>
                     <ChevronDown className="job__chevron" size={20} aria-hidden />
                   </button>
                 </h3>
-                <div id={`${job.id}-story`} className="job__story" hidden={!open}>
-                  <p>{job.story}</p>
-                  {job.standout && (
-                    <aside>
-                      <h4>What stood out</h4>
-                      <p>{job.standout}</p>
-                    </aside>
-                  )}
-                  {job.outcomes.length > 0 && (
-                    <ul className="facts">
-                      {job.outcomes.map((o) => (
-                        <li key={o.label}>
-                          <b>{o.value}</b> {o.label}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {job.link && (
-                    <div className="job__foot">
-                      <span className="code">{job.tech}</span>
-                      <a href={`#${job.link.project}`}>
-                        {job.link.label} <ArrowDown size={16} aria-hidden />
-                      </a>
-                    </div>
+                {!open && !job.upcoming && <p className="job__proof">{ops ? job.summary : job.points[job.id === 'sikh-sparks' ? 0 : 2]}</p>}
+                <div className="job__story" id={`${job.id}-story`} hidden={!open}>
+                  {ops ? (
+                    <>
+                      <p className="migration">I migrated <strong>{MIGRATION.screens} configuration screens</strong> to .NET and React for a ticketing system used by <strong>{MIGRATION.users} Ministry of Finance staff.</strong></p>
+                      <p>{job.points[1]}</p>
+                      <details>
+                        <summary>See the testing workflow</summary>
+                        <p>I split the migration across coding agents. When verification failed, the agent repaired the change and reran the full-stack checks before review.</p>
+                        <p>{job.points[2]}</p>
+                      </details>
+                    </>
+                  ) : job.upcoming ? <p>{job.summary}</p> : (
+                    <>
+                      <p>{job.summary}</p>
+                      <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
+                      {job.id === 'sikh-sparks' && <a href="#plated">Compare API integration in Plated <ArrowDown size={17} aria-hidden /></a>}
+                    </>
                   )}
                 </div>
               </article>
             )
           })}
         </div>
+      </div>
+      <DistrictMap active={active} stops={JOBS} onSelect={(id) => select(id, true)} still={still} />
+      <div className="map-key">
+        <b className="route-number">501</b>
+        {city === 'City Center' ? 'Night City Express' : `Via ${city}`}
+        <span>Completed</span><span>Incoming</span>
       </div>
     </section>
   )

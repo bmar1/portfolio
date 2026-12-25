@@ -17,10 +17,12 @@ export interface Role {
   tech: string[]
 }
 
+export const MIGRATION = { screens: 22, users: '120+', weeks: 2 }
+
 export const ROLES: Role[] = [
   {
     id: 'infotech',
-    org: 'Infotech',
+    org: 'Infotech Research',
     title: 'Software Engineer Intern',
     dates: 'Incoming Winter 2027',
     upcoming: true,
@@ -42,16 +44,16 @@ export const ROLES: Role[] = [
     active: true,
     logo: '/assets/logo-ontario.png',
     trim: 'yellow',
-    summary: 'Rebuilt a ministry ticketing platform in .NET and React for 120+ Ministry of Finance users.',
+    summary: `Migrated ${MIGRATION.screens} configuration screens for a ticketing system used by ${MIGRATION.users} Ministry of Finance staff.`,
     points: [
-      'Migrated 22 backend configuration screens, 80% of the platform, off the old workflows.',
-      'Owned an agentic workflow that pulled the migration in by 2 weeks.',
-      'Designed an Azure DevOps extension that cut PR review effort by 37%.',
+      `Migrated ${MIGRATION.screens} backend configuration screens to .NET and React.`,
+      `Automated checks and repair loops helped me finish the migration ${MIGRATION.weeks} weeks early.`,
+      'I designed an Azure DevOps extension that summarized pull requests and let reviewers ask Copilot about the changes.',
     ],
     outcomes: [
-      { value: '22', label: 'screens migrated, 80% of the platform' },
-      { value: '2 weeks', label: 'ahead on the migration' },
-      { value: '37%', label: 'less PR review effort' },
+      { value: String(MIGRATION.screens), label: 'configuration screens migrated' },
+      { value: `${MIGRATION.weeks} weeks`, label: 'ahead on the migration' },
+      { value: MIGRATION.users, label: 'Ministry of Finance users' },
     ],
     tech: ['React', 'ASP.NET', '.NET', 'Azure DevOps'],
   },
@@ -61,14 +63,14 @@ export const ROLES: Role[] = [
     title: 'Software Engineer Intern',
     dates: 'Summer 2026',
     trim: 'magenta',
-    summary: 'Built the posting and inbox tools 100+ organizations use to stay in touch.',
+    summary: 'Built publishing and inbox tools for a platform targeting 100+ organizations.',
     points: [
       'Cut publishing from 4+ minutes to under 30 seconds with a Spring Boot adapter over 3+ social APIs.',
       'Pulled 200+ daily messages into one inbox with Meta webhooks and comment polling.',
       'Locked org data behind Spring Security and JWTs, with separate admin and staff access.',
     ],
     outcomes: [
-      { value: '100+', label: 'organizations' },
+      { value: '100+', label: 'organizations targeted' },
       { value: '<30s', label: 'to publish a post' },
       { value: '200+', label: 'messages a day, one inbox' },
     ],
