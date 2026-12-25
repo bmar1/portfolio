@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
-import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from '../constants/social'
-import { PROFILE } from '../content/profile'
+import { Activity, Menu, X } from 'lucide-react'
+import { CONTACT, PROFILE } from '../content/profile'
 
 const LINKS = [
   { id: 'experience', label: 'Experience' },
@@ -14,22 +12,32 @@ const LINKS = [
 
 const WATCHED = ['hero', ...LINKS.map((l) => l.id)]
 
-export default function SiteNav() {
+export default function SiteNav({ still, onToggle }: { still: boolean; onToggle?: () => void }) {
   const [here, setHere] = useState('hero')
   const [open, setOpen] = useState(false)
   const bar = useRef<HTMLElement>(null)
   const button = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setHere(e.target.id)),
-      { rootMargin: '-45% 0px -54% 0px' },
-    )
-    WATCHED.forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) io.observe(el)
-    })
-    return () => io.disconnect()
+    let io: IntersectionObserver
+    const observe = () => {
+      io?.disconnect()
+      const top = Math.round(innerHeight * 0.36)
+      io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.isIntersecting && setHere(e.target.id)),
+        { rootMargin: `-${top}px 0px -${innerHeight - top - 1}px 0px` },
+      )
+      WATCHED.forEach((id) => {
+        const el = document.getElementById(id)
+        if (el) io.observe(el)
+      })
+    }
+    observe()
+    window.addEventListener('resize', observe)
+    return () => {
+      io.disconnect()
+      window.removeEventListener('resize', observe)
+    }
   }, [])
 
   useEffect(() => {
@@ -51,12 +59,14 @@ export default function SiteNav() {
   }, [open])
 
   return (
-    <header ref={bar} className="site-nav" data-solid={here !== 'hero' || open || undefined}>
+    <header ref={bar} className="site-nav" data-solid={here !== 'hero' || open || undefined}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
       <div className="site-nav__inner">
-        <a className="site-nav__me" href={GITHUB_PROFILE_URL}>
+        <a className="site-nav__me" href="#hero">
           <img src={PROFILE.photo} alt="" width={40} height={40} />
-          <span>{GITHUB_USERNAME}</span>
+          <span>{PROFILE.name}</span>
         </a>
+        <span className="availability">{CONTACT.availability.text}</span>
         <button
           ref={button}
           type="button"
@@ -78,18 +88,19 @@ export default function SiteNav() {
                 >
                   {l.label}
                 </a>
-                {here === l.id && (
-                  <motion.span
-                    layoutId="here"
-                    className="site-nav__here"
-                    transition={{ type: 'spring', duration: 0.5, bounce: 0.15 }}
-                    aria-hidden
-                  />
-                )}
               </li>
             ))}
+            <li className="site-nav__resume">
+              <a href="/assets/Bilal_Umar_Resume_SWE.pdf" target="_blank" rel="noopener"
+                onClick={() => setOpen(false)}>Resume (PDF)</a>
+            </li>
           </ul>
         </nav>
+        <button type="button" className="motion-setting" disabled={!onToggle}
+          aria-pressed={!still} aria-label="Motion" onClick={onToggle}>
+          <Activity size={18} aria-hidden />
+          Motion {onToggle ? (still ? 'off' : 'on') : 'off (OS)'}
+        </button>
       </div>
     </header>
   )

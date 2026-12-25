@@ -26,3 +26,42 @@ dist-ssr
 # Playwright
 test-results
 playwright-report
+
+# skills:start
+/.agents/skills/60fps-animation
+/.agents/skills/accessible-animation
+/.agents/skills/animated-infographic
+/.agents/skills/animation-principles
+/.agents/skills/ascii-animation
+/.agents/skills/chart-animation
+/.agents/skills/color-motion
+/.agents/skills/explainer-video
+/.agents/skills/gsap-core
+/.agents/skills/gsap-frameworks
+/.agents/skills/gsap-performance
+/.agents/skills/gsap-plugins
+/.agents/skills/gsap-react
+/.agents/skills/gsap-scrolltrigger
+/.agents/skills/gsap-timeline
+/.agents/skills/gsap-utils
+/.agents/skills/gsap-web
+/.agents/skills/hallmark
+/.agents/skills/impeccable
+/.agents/skills/javascript-animation
+/.agents/skills/kinetic-typography
+/.agents/skills/logo-animation
+/.agents/skills/lower-thirds
+/.agents/skills/map-animation
+/.agents/skills/micro-interaction
+/.agents/skills/motion-art-direction
+/.agents/skills/motion-background
+/.agents/skills/page-transition-animation
+/.agents/skills/remotion-video
+/.agents/skills/repo-launch-video
+/.agents/skills/shot-composition
+/.agents/skills/svg-animation
+/.agents/skills/talking-head-b-roll
+# skills:end
+
+# Installed separately by desloppify update-skill opencode
+/.opencode/skills/desloppify/

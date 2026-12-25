@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { rng } from '../utils/rng'
-import { prefersReducedMotion } from '../utils/motion'
+import { TramFront } from 'lucide-react'
 
 type Point = [number, number]
 
@@ -42,17 +42,17 @@ const JUNCTIONS = [
 
 /** Oldest job to next job, so the train always travels through time. */
 const BUILT: Point[] = [
-  [363, 499], [362, 475], [290, 408], [266, 355], [285, 321], [282, 278], [272, 217],
-  [237, 162], [274, 113], [308, 131], [310, 165], [426, 270], [422, 297], [353, 341],
+  [363, 499], [363, 478], [244, 359], [244, 304], [205, 265], [205, 158], [250, 113],
+  [274, 113], [313, 113], [388, 188], [388, 240], [353, 275], [353, 341],
 ]
-const PLANNED: Point[] = [[353, 341], [422, 297], [472, 297], [515, 254], [545, 254], [567, 232]]
+const PLANNED: Point[] = [[353, 341], [439, 341], [548, 232], [567, 232]]
 const LINE = [...BUILT, ...PLANNED.slice(1)]
 
 const PINS: Record<string, { parcel: number; at: Point; index: number }> = {
   'liza-bilal': { parcel: 2, at: [363, 499], index: 0 },
-  'sikh-sparks': { parcel: 1, at: [274, 113], index: 8 },
-  ops: { parcel: 0, at: [353, 341], index: 13 },
-  infotech: { parcel: 3, at: [567, 232], index: 18 },
+  'sikh-sparks': { parcel: 1, at: [274, 113], index: 7 },
+  ops: { parcel: 0, at: [353, 341], index: BUILT.length - 1 },
+  infotech: { parcel: 3, at: [567, 232], index: LINE.length - 1 },
 }
 
 const DISTANCE = LINE.reduce<number[]>((acc, p, i) => {
@@ -148,13 +148,14 @@ function drawCity(canvas: HTMLCanvasElement, hot: number) {
 }
 
 interface Props {
+  still: boolean
   active: string
   stops: { id: string; district: string; org: string }[]
   onSelect: (id: string) => void
 }
 
 /** Fictional Night City districts used as a second way into the role list. */
-export default function DistrictMap({ active, stops, onSelect }: Props) {
+export default function DistrictMap({ active, stops, onSelect, still }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const car = useRef<SVGGElement>(null)
   const travelled = useRef(DISTANCE[PINS.ops.index])
@@ -164,7 +165,7 @@ export default function DistrictMap({ active, stops, onSelect }: Props) {
   useEffect(() => {
     const el = canvas.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '500px' })
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '100px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -180,11 +181,11 @@ export default function DistrictMap({ active, stops, onSelect }: Props) {
       travelled.current = d
       car.current?.setAttribute('transform', locate(d))
     }
-    if (from === to || prefersReducedMotion()) {
+    if (from === to || still || !near) {
       place(to)
       return
     }
-    const length = Math.min(1200, 420 + Math.abs(to - from) * 1.3)
+    const length = Math.min(800, 480 + Math.round(Math.abs(to - from) / 100) * 40)
     const start = performance.now()
     let frame = requestAnimationFrame(function step(now) {
       const t = Math.min(1, (now - start) / length)
@@ -193,12 +194,12 @@ export default function DistrictMap({ active, stops, onSelect }: Props) {
       if (t < 1) frame = requestAnimationFrame(step)
     })
     return () => cancelAnimationFrame(frame)
-  }, [active])
+  }, [active, still, near])
 
   return (
     <div className="map">
       <canvas ref={canvas} width={W * 2} height={H * 2} aria-hidden />
-      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
         <polyline points={poly(BUILT)} className="map__bed" />
         <polyline points={poly(BUILT)} className="map__line" />
         <polyline points={poly(PLANNED)} className="map__planned" />
@@ -218,7 +219,7 @@ export default function DistrictMap({ active, stops, onSelect }: Props) {
           style={{ left: `${(PINS[s.id].at[0] / W) * 100}%`, top: `${(PINS[s.id].at[1] / H) * 100}%` }}
           onClick={() => onSelect(s.id)}
         >
-          <i />
+          <i>{active === s.id && <TramFront size={22} strokeWidth={2.2} aria-hidden />}</i>
           <span>{s.district}</span>
           <small>{s.org.replace(' Enterprise Inc.', '')}</small>
         </button>

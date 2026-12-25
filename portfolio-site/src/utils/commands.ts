@@ -1,5 +1,4 @@
 import { SECTORS, type Sector } from '../constants/sectors.ts'
-import { getScrollBehavior } from './motion.ts'
 
 export interface ParsedCommand {
   name: string
@@ -63,9 +62,12 @@ export function resolveSector(input: string): Sector | null {
   return prefixed.length === 1 ? prefixed[0] : null
 }
 
-/** Smooth-scroll to a sector, honouring the reduced-motion preference. */
+/** Terminal jumps are immediate, just like navigation links. */
 export function jumpTo(sector: Sector): void {
   const el = document.getElementById(sector.target)
   if (!el) return
-  el.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' })
+  if (el.tabIndex < 0) el.tabIndex = -1
+  location.hash = el.id
+  el.focus({ preventScroll: true })
+  el.scrollIntoView({ behavior: 'instant', block: 'start' })
 }

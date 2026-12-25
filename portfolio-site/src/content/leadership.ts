@@ -19,7 +19,7 @@ export const GROUPS: Group[] = [
     id: 'aws',
     org: 'AWS Student Builder Groups',
     place: 'Seneca Polytechnic',
-    role: 'Group Leader',
+    role: 'Founder',
     trim: 'yellow',
     url: 'https://awsseneca.com/',
     outcomes: [
@@ -60,13 +60,13 @@ export const GROUPS: Group[] = [
     outcomes: [
       {
         value: '120+',
-        label: 'students',
+        label: 'students per term',
         href: 'https://gdg.community.dev/events/details/google-gdg-on-campus-seneca-polytechnic-toronto-canada-presents-meet-the-gdg-on-campus-info-session/',
         hrefLabel: 'Info session, 169 RSVPs',
       },
       {
         value: '3+',
-        label: 'events',
+        label: 'workshops',
         href: 'https://gdg.community.dev/events/details/google-gdg-on-campus-seneca-polytechnic-toronto-canada-presents-beyond-the-prompt-gdg-workshop/',
         hrefLabel: 'Beyond the Prompt workshop',
       },

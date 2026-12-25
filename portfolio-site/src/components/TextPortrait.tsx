@@ -8,8 +8,9 @@ const CELL_H = 13.6
 const TEXT = 'bilalumar'
 
 /** The portrait typed out: each letter is as bright as the photo behind it. */
-export default function TextPortrait() {
+export default function TextPortrait({ cat }: { cat: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const src = cat ? '/assets/express/off-cat-portrait.webp' : PROFILE.photo
 
   useEffect(() => {
     const photo = new Image()
@@ -36,15 +37,15 @@ export default function TextPortrait() {
         ctx.fillText(TEXT[i % TEXT.length], (i % COLS) * CELL_W, Math.floor(i / COLS) * CELL_H)
       }
     }
-    photo.src = PROFILE.photo
+    photo.src = src
     return () => {
       photo.onload = null
     }
-  }, [])
+  }, [src])
 
   return (
     <>
-      <img src={PROFILE.photo} alt="" width={200} height={200} loading="lazy" />
+      <img src={src} alt="" width={200} height={200} loading="lazy" />
       <canvas ref={ref} width={COLS * CELL_W} height={Math.round(ROWS * CELL_H)} />
     </>
   )

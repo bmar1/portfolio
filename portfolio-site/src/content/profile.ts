@@ -73,14 +73,14 @@ export const PROFILE = {
   ] satisfies Attribute[],
   cyberware: ['Spring Boot', 'React', '.NET', 'AWS', 'GKE', 'RabbitMQ', 'Docker', 'Claude', 'Cursor'],
   affiliations: [
-    { org: 'AWS Student Builder Group', role: 'Group Leader', detail: '90+ members, 2 events so far' },
+    { org: 'AWS Student Builder Group', role: 'Founder', detail: '90+ members, 2 events so far' },
     { org: 'Google Developer Groups, Seneca', role: 'Former President', detail: '3+ workshops, 120+ attendees a term' },
   ],
   facts: [
     ['Based in', 'Toronto, ON'],
     ['Studying', 'Seneca Polytechnic'],
     ['Graduating', 'August 2027'],
-    ['Next up', "Infotech, Winter '27"],
+    ['Next up', "Infotech Research, Winter '27"],
   ] as [string, string][],
 }
 
