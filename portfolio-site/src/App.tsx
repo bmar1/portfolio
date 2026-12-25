@@ -49,7 +49,7 @@ export default function App() {
         <Hero still={still} city={city} onCity={setCity} />
         <Experience still={still} city={city} />
         <Projects city={city} onExplore={remember} onStory={openStory} />
-        <Leadership />
+        <Leadership still={still} />
         <OffGrid />
         <Contact lastProject={lastProject} onStory={openStory} />
       </main>

@@ -1,198 +1,195 @@
-import { useRef, useState, type ReactNode } from 'react'
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion'
-import { ArrowUpRight, Plus } from 'lucide-react'
-import Modal from '../components/Modal'
-import { GDG_NOTE, REEL, SPOTS, type Spot } from '../content/journey'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Eye, Layers3, Pause, Play, RotateCcw } from 'lucide-react'
+import SignalText from '../components/SignalText'
+import WorkshopScan from '../components/WorkshopScan'
+import { REEL } from '../content/journey'
 import { GROUPS } from '../content/leadership'
-import { getScrollBehavior } from '../utils/motion'
 import '../styles/reel.css'
 
-const AWS = GROUPS.find((g) => g.id === 'aws')!
-const GDG = GROUPS.find((g) => g.id === 'gdg')!
-
+const AWS = GROUPS.find((group) => group.id === 'aws')!
+const GDG = GROUPS.find((group) => group.id === 'gdg')!
 const LAST = REEL.length - 1
-/** Scroll left over at the end, so the group photo stays put for a moment. */
-const HOLD = 0.4
-const LENGTH = LAST + HOLD
 
-interface SceneProps {
-  index: number
-  position: MotionValue<number>
-  layout: string
-  children: ReactNode
-}
+function Workshop({ still }: { still: boolean }) {
+  const stage = useRef<HTMLDivElement>(null)
+  const [frame, setFrame] = useState(LAST)
+  const [playing, setPlaying] = useState(false)
+  const [behind, setBehind] = useState(false)
+  const [opened, setOpened] = useState(false)
+  const [requested, request] = useState<number | null>(null)
+  const [missing, setMissing] = useState(false)
+  const [coverReady, setCoverReady] = useState(false)
+  const current = REEL[frame]
+  if (still && playing) {
+    setPlaying(false)
+    request(null)
+  }
 
-/** Each scene lies on top of the one before it and is wiped in by the scroll. */
-function Scene({ index, position, layout, children }: SceneProps) {
-  const still = useReducedMotion() === true
-  const hidden = useTransform(position, (p) => {
-    if (index === 0) return 0
-    const t = Math.min(1, Math.max(0, (p - (index - 0.7)) / 0.55))
-    return still ? (t < 0.5 ? 100 : 0) : (1 - t) * 100
-  })
-  const clipPath = useTransform(hidden, (h) => `inset(0 0 0 ${h}%)`)
-  const x = useTransform(hidden, (h) => `${h}%`)
-  const opacity = useTransform(hidden, (h) => (h > 0 && h < 100 ? 1 : 0))
+  useEffect(() => {
+    if (!playing) return
+    const pause = () => { setPlaying(false); request(null) }
+    let io: IntersectionObserver
+    const observe = () => {
+      io?.disconnect()
+      const top = document.querySelector('header')!.offsetHeight
+      io = new IntersectionObserver(([e]) => {
+        if (e.intersectionRatio < .25) pause()
+      }, { rootMargin: `-${top}px 0px 0px`, threshold: .25 })
+      io.observe(stage.current!)
+    }
+    observe()
+    window.addEventListener('resize', observe)
+    document.addEventListener('visibilitychange', pause)
+    return () => {
+      io.disconnect()
+      window.removeEventListener('resize', observe)
+      document.removeEventListener('visibilitychange', pause)
+    }
+  }, [playing])
 
-  return (
-    <>
-      <motion.div className={`scene scene--${layout}`} style={{ clipPath }}>
-        {children}
-      </motion.div>
-      <motion.div className="scene__edge" style={{ x, opacity }} aria-hidden />
-    </>
-  )
-}
+  // The clock belongs to the visible photo. Keep the preceding shot on
+  // screen until the requested image is ready, even on a slow connection.
+  useEffect(() => {
+    if (requested === null) return
+    const photo = stage.current!.querySelectorAll('img')[requested]
+    let live = true
+    const show = (failed: boolean) => {
+      if (!live) return
+      setMissing(failed)
+      setFrame(requested)
+      request(null)
+    }
+    photo.decode().then(() => show(false), () => show(true))
+    return () => { live = false }
+  }, [requested])
 
-export default function Leadership() {
-  const reel = useRef<HTMLDivElement>(null)
-  const [active, setActive] = useState(0)
-  const [spot, setSpot] = useState<Spot | null>(null)
+  useEffect(() => {
+    if (!playing || requested !== null) return
+    const timer = setTimeout(() => {
+      if (frame === LAST) setPlaying(false)
+      else request(frame + 1)
+    }, current.duration)
+    return () => clearTimeout(timer)
+  }, [playing, frame, current, requested])
 
-  const { scrollYProgress } = useScroll({ target: reel, offset: ['start start', 'end end'] })
-  const position = useTransform(scrollYProgress, (p) => p * LENGTH)
-  const played = useTransform(position, (p) => `${(Math.min(p, LAST) / LAST) * 100}%`)
-  useMotionValueEvent(position, 'change', (p) => setActive(Math.min(LAST, Math.max(0, Math.floor(p + 0.42)))))
+  // Bring both the viewfinder and the current caption into the reading area
+  // on explicit input. Never chase the user during automatic playback.
+  const frameWorkshop = (playback = false) => {
+    const panel = stage.current!.parentElement!
+    const { top, bottom, height } = panel.getBoundingClientRect()
+    const bar = document.querySelector('header')!.offsetHeight
+    if (top >= bar && bottom <= innerHeight) return
+    const space = innerHeight - bar - height
+    if (space < 0 && !playback) return
+    window.scrollBy({ top: top - bar - Math.max(0, space / 2), behavior: 'instant' })
+  }
 
-  const go = (i: number, behavior: ScrollBehavior = getScrollBehavior()) => {
-    const el = reel.current
-    if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY
-    window.scrollTo({ top: top + (i / LENGTH) * (el.offsetHeight - window.innerHeight), behavior })
+  const step = (index: number) => {
+    frameWorkshop()
+    setOpened(true)
+    setPlaying(false)
+    request(index)
+  }
+
+  const play = () => {
+    if (!playing) frameWorkshop(true)
+    setOpened(true)
+    request(!playing && frame === LAST ? 0 : null)
+    setPlaying(!playing)
+  }
+
+  const perspective = (organizer: boolean) => {
+    frameWorkshop()
+    if (organizer === behind) return
+    if (playing) { setPlaying(false); request(null) }
+    setBehind(organizer)
   }
 
   return (
-    <section id="leadership" className="reel-section" aria-labelledby="leadership-heading">
-      <div className="reel" ref={reel} style={{ height: `${100 + LENGTH * 62}svh` }}>
-        <div className="reel__stage">
-          <div className="reel__scenes">
-            {REEL.map((s, i) => (
-              <Scene key={s.name} index={i} position={position} layout={s.layout}>
-                {s.layout === 'finale' ? (
-                  // The links sit in a scene that may be covered, so focus brings it into view.
-                  <div className="finale" onFocus={() => active !== LAST && go(LAST, 'instant')}>
-                    <div className="finale__photo">
-                      <picture>
-                        <source media="(max-width: 900px)" srcSet="/assets/express/crew-everyone.webp" />
-                        <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" />
-                      </picture>
-                      {SPOTS.map((p) => (
-                        <button
-                          key={p.name}
-                          type="button"
-                          className={`spot spot--${p.id}`}
-                          onClick={() => setSpot(p)}
-                        >
-                          <Plus size={16} aria-hidden /> {p.name}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="wrap finale__text">
-                      <div>
-                        <h3>{s.title}</h3>
-                        <p>{s.text}</p>
-                      </div>
-                      <ul>
-                        {AWS.outcomes.map((o) => (
-                          <li key={o.label}>
-                            <b>{o.value}</b> {o.label}
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="finale__links">
-                        <a href={AWS.url} target="_blank" rel="noopener noreferrer">
-                          awsseneca.com <ArrowUpRight size={17} aria-hidden />
-                        </a>
-                        <a href={AWS.outcomes[0].href} target="_blank" rel="noopener noreferrer">
-                          Meetup <ArrowUpRight size={17} aria-hidden />
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <img
-                      className="scene__photo"
-                      src={s.src}
-                      alt={s.alt}
-                      width={s.width}
-                      height={s.height}
-                      style={{ objectPosition: s.focus }}
-                      loading="lazy"
-                    />
-                    <div className="wrap scene__text">
-                      <div>
-                        {i === 0 ? <h2 id="leadership-heading">{s.title}</h2> : <h3>{s.title}</h3>}
-                        <p>{s.text}</p>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </Scene>
-            ))}
-          </div>
-
-          <div className="scrub">
-            <div className="wrap scrub__inner">
-              <div className="scrub__track" aria-hidden>
-                <motion.span className="scrub__head" style={{ left: played }} />
-              </div>
-              <div className="scrub__stops" role="group" aria-label="Moments from the workshop">
-                {REEL.map((s, i) => (
-                  <button
-                    key={s.name}
-                    type="button"
-                    aria-pressed={active === i}
-                    style={{ left: `${(i / LAST) * 100}%` }}
-                    onClick={() => go(i)}
-                  >
-                    <span>{s.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="workshop" data-layer={behind ? 'organizer' : 'room'}>
+      <div className="workshop__title">
+        <svg width="36" height="24" viewBox="0 0 36 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M1 18V8l6-6h22l6 6v10l-4 4h-8l-5-6-5 6H5Z" />
+          <path d="M6 11h4m-2-2v5m15-3h7M3 6h30" />
+        </svg>
+        <strong>AWS 101</strong>
+        <time dateTime="2026-10-28">28 OCT 2026</time>
       </div>
+      <div ref={stage} className="workshop__stage" aria-busy={requested !== null} data-shot={current.name}>
+        {REEL.map((s, i) => (opened || i === LAST) && (
+          <picture key={s.name} hidden={i !== frame || missing}>
+            <img src={`/assets/express/${s.file}.webp`} alt={s.alt} loading={opened ? 'eager' : 'lazy'}
+              onLoad={i === LAST ? () => setCoverReady(true) : undefined}
+              onError={() => { if (i === frame) setMissing(true) }} />
+          </picture>
+        ))}
+        {behind && !missing && (frame !== LAST || coverReady) &&
+          <WorkshopScan key={frame} stage={stage} cue={current.cue} target={current.target} />}
+        {missing && <p>Photo unavailable: {current.alt}.</p>}
+        {requested !== null && <small>Loading {REEL[requested].name}…</small>}
+      </div>
+      <div className="workshop__controls">
+        {still ? (
+          <button className="watch" onClick={() => step(frame === LAST ? 0 : LAST)}>
+            {frame === LAST ? 'View workshop' : 'Group photo'}
+          </button>
+        ) : (
+          <button className="watch" onClick={play}>
+            {playing ? <Pause size={18} /> : frame === LAST ? <RotateCcw size={18} /> : <Play size={18} />}
+            {playing ? 'Pause' : frame === LAST ? 'Replay workshop' : 'Resume'}
+          </button>
+        )}
+        <button aria-label="Previous moment" onClick={() => step(((requested ?? frame) + LAST) % REEL.length)}><ChevronLeft /></button>
+        <span>0{frame + 1} / 0{REEL.length}</span>
+        <button aria-label="Next moment" onClick={() => step(((requested ?? frame) + 1) % REEL.length)}><ChevronRight /></button>
+      </div>
+      <div className="moments" role="group" aria-label="Moments from the workshop">
+        {REEL.map((s, i) => (
+          <button key={s.name} aria-pressed={frame === i} onClick={() => step(i)}>
+            <span style={{ backgroundPositionX: `${i * 100 / LAST}%` }}>
+              {playing && frame === i && requested === null && <i style={{ animationDuration: `${s.duration}ms` }} />}
+            </span>
+            {s.name}
+          </button>
+        ))}
+      </div>
+      <div className="perspective" role="group" aria-label="Workshop perspective">
+        <button aria-pressed={!behind} onClick={() => perspective(false)}><Eye size={18} aria-hidden />In the room</button>
+        <button aria-pressed={behind} onClick={() => perspective(true)}><Layers3 size={18} aria-hidden />Behind the scenes</button>
+      </div>
+      <p aria-live={playing ? 'off' : 'polite'}>{behind ? current.behind : current.room}</p>
+    </div>
+  )
+}
 
-      <div className="before">
-        <div className="wrap">
-          <p className="before__board">GDG</p>
-          <div>
-            <h3>Before this</h3>
-            <p>{GDG_NOTE}</p>
-          </div>
-          <ul>
-            {GDG.outcomes.map((o) => (
-              <li key={o.label}>
-                <b>{o.value}</b> {o.label}
-              </li>
-            ))}
+export default function Leadership({ still }: { still: boolean }) {
+  return (
+    <section id="leadership" className="community" aria-labelledby="leadership-heading">
+      <img className="community__scan" alt="" loading="lazy" src="/assets/express/lab-scan.webp" width="2048" height="1080" />
+      <div className="wrap">
+        <div className="community__copy">
+          <div className="community__stop"><b className="route-number">501</b> Seneca Polytechnic</div>
+          <h2 id="leadership-heading"><SignalText>Community</SignalText></h2>
+          <h3>I founded Seneca’s AWS Student Builder Group.</h3>
+          <p>I organized our first deployment lab and secured exam vouchers and AWS credits for students.</p>
+          <ul className="community__results" aria-label="Group size and resources I secured">
+            <li><b>18<span aria-hidden>→</span><span className="sr-only"> to </span>93</b> Meetup members</li>
+            <li><b>20+</b> certification vouchers</li>
+            <li><b>$400+</b> in AWS credits</li>
           </ul>
-          <p className="before__links">
-            <a href={GDG.outcomes[1].href} target="_blank" rel="noopener noreferrer">
-              Beyond the Prompt, our AI workshop <ArrowUpRight size={17} aria-hidden />
-            </a>
-          </p>
+          <div className="community__links">
+            <a href={AWS.url} target="_blank" rel="noopener noreferrer">AWS Seneca <ArrowUpRight size={17} /></a>
+            <a href={AWS.outcomes[0].href} target="_blank" rel="noopener noreferrer">Meetup <ArrowUpRight size={17} /></a>
+          </div>
+        </div>
+        <Workshop still={still} />
+        <div className="before">
+          <h3>Google Developer Groups</h3>
+          <p>As president of Seneca’s chapter, I led hands-on workshops on AI and cloud computing.</p>
+          <ul>{GDG.outcomes.map((o) => <li key={o.label}><b>{o.value}</b> {o.label}</li>)}</ul>
+          <a href={GDG.outcomes[1].href} target="_blank" rel="noopener noreferrer">Beyond the Prompt <ArrowUpRight size={17} /></a>
         </div>
       </div>
-
-      {spot && (
-        <Modal label={spot.name} className="modal--spot" onClose={() => setSpot(null)}>
-          <img src={spot.src} alt={spot.alt} />
-          <div>
-            <h3>{spot.name}</h3>
-            <p>{spot.text}</p>
-          </div>
-        </Modal>
-      )}
     </section>
   )
 }
