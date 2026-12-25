@@ -11,61 +11,27 @@ export interface Board {
   id: ProjectId
   headline: string
   story: string
-  standout: string
-  tech: string
   shot: string
   source: string
-  steps: { name: string; text: string }[]
+  proof: number
 }
 
 export const BOARDS: Board[] = [
   {
     id: 'nest',
-    headline: 'One search for Toronto apartments.',
-    story: 'I built one rental search that checks the listing sites for you, then ranks what comes back.',
-    standout:
-      '150+ searches returned in under 30 seconds, with 140+ ranked listings each time. RabbitMQ and GKE workers keep one slow site from holding up the rest.',
-    tech: 'Spring Boot / RabbitMQ / PostgreSQL',
+    headline: 'One search for Toronto rentals.',
+    story: 'I built Nest to check multiple listing sites and rank apartments by budget, space and amenities.',
     shot: '/assets/express/nest-ui.webp',
     source: 'https://github.com/bmar1/nest',
-    steps: [
-      {
-        name: 'Search',
-        text: 'Your search becomes one job per listing site. Jobs only go out after the database commits, so no worker grabs one that isn’t there yet.',
-      },
-      {
-        name: 'Collect',
-        text: 'RabbitMQ hands each site to its own worker. If one site fails, the others keep going.',
-      },
-      {
-        name: 'Rank',
-        text: 'Once every site has reported back, listings get scored on what you said matters most.',
-      },
-    ],
+    proof: 1,
   },
   {
     id: 'plated',
     headline: 'A week of meals, one grocery list.',
-    story: 'I built a meal planner that pulls recipes, nutrition, and prices into one grocery list.',
-    standout:
-      '100+ people use it across 400+ recipes from 3 APIs. Tests cover 86% of the code, and deploys go out through Docker on AWS.',
-    tech: 'Spring Boot / Docker / AWS',
+    story: 'I built Plated to turn a meal plan into a shopping list with grocery prices for each ingredient.',
     shot: '/assets/express/plated-ui.webp',
     source: 'https://github.com/bmar1/Plated',
-    steps: [
-      {
-        name: 'Fetch',
-        text: 'Recipes come from three different APIs, and each one describes a recipe its own way.',
-      },
-      {
-        name: 'Translate',
-        text: 'A small adapter per API turns all of that into one recipe format.',
-      },
-      {
-        name: 'Plan',
-        text: 'The planner only ever sees that one format, so it never cares where a recipe came from.',
-      },
-    ],
+    proof: 0,
   },
 ]
 

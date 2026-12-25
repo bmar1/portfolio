@@ -1,6 +1,5 @@
 import { Cat, Dumbbell, Gamepad2, Mountain, Network, Salad, type LucideIcon } from 'lucide-react'
-import SectionBackdrop from '../components/SectionBackdrop'
-import SectionHeading from '../components/SectionHeading'
+import SignalText from '../components/SignalText'
 
 type Art = 'photo' | 'icon' | 'diagram'
 
@@ -94,10 +93,9 @@ function Diagram() {
 
 export default function OffGrid() {
   return (
-    <section id="offgrid" className="section reading-section" aria-labelledby="offgrid-heading">
-      <SectionBackdrop tone="cyan" />
-      <div className="container relative z-10">
-        <SectionHeading id="offgrid-heading" text="Off the clock" />
+    <section id="offgrid" aria-labelledby="offgrid-heading">
+      <div className="wrap">
+        <h2 id="offgrid-heading"><SignalText>Off the clock</SignalText></h2>
         <p className="section-lede">Gym, trails, a new game, and a very loud cat.</p>
 
         <ul className="bento">

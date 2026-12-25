@@ -1,24 +1,47 @@
-import { ArrowUp } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUp, ArrowUpRight } from 'lucide-react'
+import type { ProjectId } from '../content/journey'
+import { PROJECTS } from '../content/projects'
 import Terminal from '../components/Terminal'
 import TextPortrait from '../components/TextPortrait'
+import SignalText from '../components/SignalText'
 import '../styles/call.css'
 
-export default function Contact() {
+interface Props {
+  lastProject: ProjectId | null
+  onStory: (id: ProjectId) => void
+}
+
+export default function Contact({ lastProject, onStory }: Props) {
+  const [cat, setCat] = useState(false)
+  const portrait = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!cat) return
+    portrait.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    const timer = setTimeout(() => setCat(false), 10000)
+    return () => clearTimeout(timer)
+  }, [cat])
   return (
     <section id="contact" className="call" aria-labelledby="contact-heading">
       <div className="wrap call__body">
-        <div className="holo" aria-hidden>
+        <div className="holo" ref={portrait} aria-hidden>
           <div className="holo__figure">
-            <TextPortrait />
+            <TextPortrait cat={cat} />
           </div>
           <span className="holo__beam" />
           <span className="holo__base" />
         </div>
 
         <div className="call__copy">
-          <h2 id="contact-heading">Let’s talk</h2>
+          <h2 id="contact-heading"><SignalText>Let’s talk</SignalText></h2>
           <p>Hiring, building something, or just want to talk backend? Cyberpunk arguments also welcome.</p>
-          <Terminal />
+          <Terminal onCat={() => setCat(true)} />
+          {cat && <button className="restore" onClick={() => setCat(false)}>Restore Bilal’s portrait</button>}
+          {lastProject ? (
+            <button className="return-link" onClick={() => onStory(lastProject)}>
+              Revisit {PROJECTS.find((p) => p.id === lastProject)?.name}’s engineering story <ArrowUpRight size={18} />
+            </button>
+          ) : <a className="return-link" href="#projects">Explore my projects <ArrowUp size={18} /></a>}
         </div>
       </div>
 

@@ -23,7 +23,7 @@ interface Entry {
 const mail = <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
 
 /** What to print, and anything the command should also do. */
-function run(raw: string): { reply: ReactNode; act?: () => void } {
+function run(raw: string, onCat: () => void): { reply: ReactNode; act?: () => void } {
   const { name, args } = parseCommand(raw)
   const open = (url: string) => () => window.open(url, '_blank', 'noopener')
 
@@ -47,7 +47,11 @@ function run(raw: string): { reply: ReactNode; act?: () => void } {
     case 'whoami':
       return { reply: 'You? No idea yet. Email me and fix that.' }
     case 'cat':
-      return { reply: args.length ? `${args[0]}: the cat is sitting on it` : 'He runs the household. I just pay rent.' }
+      return { reply: args.length ? `${args[0]}: the cat is sitting on it` : 'He runs the household. I just pay rent.', act: onCat }
+    case '501':
+      return {
+        reply: <>501 Queen, last car home. <a href="#hero">Night City</a> → <a href="#experience">Districts</a> → <a href="#projects">Spadina</a> → <a href="#leadership">Seneca</a></>,
+      }
     case 'sudo':
       return args[0] === 'hire' ? { reply: <>Permission granted. {mail}</> } : { reply: 'Nice try.' }
     case 'exit':
@@ -55,11 +59,11 @@ function run(raw: string): { reply: ReactNode; act?: () => void } {
   }
 
   const place = resolveSector(PLACES[name] ?? name)
-  if (place) return { reply: `Going to ${name}`, act: () => jumpTo(place) }
+  if (place) return { reply: `Going to ${name}`, act: () => jumpTo(place.target === 'skills' ? resolveSector('projects')! : place) }
   return { reply: `${name}: command not found. Try "help".` }
 }
 
-export default function Terminal() {
+export default function Terminal({ onCat }: { onCat: () => void }) {
   const [log, setLog] = useState<Entry[]>([])
   const [value, setValue] = useState('')
   const [copied, setCopied] = useState<'yes' | 'blocked' | null>(null)
@@ -77,9 +81,10 @@ export default function Terminal() {
       setLog([])
       return
     }
-    const { reply, act } = run(command)
+    const { reply, act } = run(command, onCat)
     // Only the last few stay, so the terminal never pushes the page around.
-    setLog((entries) => [...entries, { id: next.current++, command, reply }].slice(-3))
+    const entry = { id: next.current++, command, reply }
+    setLog((entries) => [...entries, entry].slice(-3))
     act?.()
   }
 
@@ -130,7 +135,7 @@ export default function Terminal() {
         <li>
           <span>resume</span>
           <a href={RESUME} download="Bilal_Umar_SWE_Resume.pdf">
-            Bilal_Umar_SWE_Resume.pdf
+            Download PDF
           </a>
         </li>
       </ul>

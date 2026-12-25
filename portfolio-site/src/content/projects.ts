@@ -34,14 +34,14 @@ export const PROJECTS: Project[] = [
     name: 'Plated',
     purpose: 'Meal planning and grocery tracking, in one place.',
     contribution:
-      'I built the Spring Boot backend and pulled 3 recipe APIs into one shared format, covering 400+ recipes for 100+ people. Deploys go through Docker on AWS EC2 and RDS, with 86% test coverage gating every release.',
+      'I built a Spring Boot backend combining recipes, grocery pricing and nutrition data for 100+ meal planners. I used Docker and GitHub Actions to deploy to AWS.',
     shot: '/assets/plated.png',
     alt: 'Plated meal selection dialog showing three recipe suggestions',
     width: 1245,
     height: 783,
     outcomes: [
-      { value: '100+', label: 'people using it' },
-      { value: '400+', label: 'recipes, one format' },
+      { value: '100+', label: 'meal planners supported' },
+      { value: '400+', label: 'recipes' },
       { value: '86%', label: 'test coverage' },
     ],
     tech: ['Java', 'Spring Boot', 'React', 'AWS EC2', 'RDS', 'CloudWatch', 'Docker', 'JUnit', 'Mockito'],
@@ -56,18 +56,17 @@ export const PROJECTS: Project[] = [
           'The hardest call was how to ship reliably. I wired Docker, CI/CD, and AWS so the same image runs locally and in production, with tests blocking bad releases.',
       },
       {
-        choice: 'Drop the Nginx reverse proxy',
+        choice: 'Look up each ingredient only when necessary',
         reason:
-          'I originally ran Nginx inside the Docker network as a reverse proxy. That extra hop is what broke production. Removing it simplified the network and fixed the outage.',
+          'I check the plan’s price list before the database. If a stored price has expired, I request a fresh one. A failed refresh leaves the price unavailable rather than silently using an old value.',
       },
       {
-        choice: 'Normalize recipes at the edge',
+        choice: 'Separate the data sources',
         reason:
-          'Three recipe APIs, three shapes. An adapter layer maps them into one internal model so the rest of the app never cares where a recipe came from.',
+          'TheMealDB supplied recipes and Walmart supplied grocery prices. The Nutritionix integration for nutrition data is now deprecated.',
       },
     ],
     learned: [
-      { text: 'The bug that took down production was in my Nginx setup. The deploy path matters as much as the feature code.' },
       { text: 'Mocking third-party APIs in JUnit/Mockito is what made 86% coverage realistic on an integration-heavy app.' },
     ],
     rebuild: {
@@ -80,15 +79,15 @@ export const PROJECTS: Project[] = [
     name: 'Nest',
     purpose: 'Rental listings gathered and ranked in one search.',
     contribution:
-      'I built a rental search that fans listing collection and scoring out through RabbitMQ to GKE workers. 150+ searches came back in under 30 seconds, each with 140+ ranked results.',
+      'I used RabbitMQ and GKE workers to collect rental listings in parallel. The API scores saved listings after collection and returns up to 20 matches.',
     shot: '/assets/nest.png',
     alt: 'Nest landing page with an apartment search action over a city view',
     width: 1754,
     height: 957,
     outcomes: [
       { value: '150+', label: 'successful searches' },
-      { value: '140+', label: 'results per search' },
-      { value: '<30s', label: 'to results' },
+      { value: '140+', label: 'listings ranked per search' },
+      { value: '<30s', label: 'observed time to results' },
     ],
     tech: ['React', 'Spring Boot', 'RabbitMQ', 'Docker', 'Kubernetes', 'GKE', 'Artifact Registry'],
     href: 'https://nest-one-eta.vercel.app/',
@@ -107,9 +106,9 @@ export const PROJECTS: Project[] = [
           'Listings are scored with a model I wrote: price, bedrooms, perks, and other factors each get a weight so results come back ordered, not random.',
       },
       {
-        choice: 'Separate scrape from score',
+        choice: 'Score once, even when two requests arrive together',
         reason:
-          'Collection and scoring are different jobs. Splitting them across messages kept each worker small and made it easier to scale the slow parts.',
+          'One slow site can still delay the result. Once every source finishes or fails, the next results poll takes a database row lock. The API checks for existing scores before saving new ones and returning the top 20.',
       },
     ],
     learned: [
