@@ -377,22 +377,63 @@ test('Copy uses the same address as the email link', async ({ page }) => {
   await expect(page.locator('body')).toHaveAttribute('data-copied', 'bilalu4540@gmail.com')
 })
 
-test('Off the Clock switches personal photos, including community and gym', async ({ page }) => {
+test('Off the Clock pairs each personal photo with its story', async ({ page }) => {
   await open(page, '/#offgrid')
   const gallery = page.locator('#offgrid')
   await expect(gallery.locator('h3')).toHaveText('Meet my landlord.')
   expect((await gallery.locator('figure').boundingBox())!.x).toBeLessThan((await gallery.locator('.engineering').boundingBox())!.x)
   await page.setViewportSize(PHONE)
   expect((await gallery.locator('figure').boundingBox())!.y).toBeLessThan((await gallery.locator('.engineering').boundingBox())!.y)
-  const buttons = gallery.locator('.personal__roll button')
-  await expect(buttons).toHaveText(['Home', 'Community', 'Gym', 'Trails', 'Games'])
-  for (const button of await buttons.all()) {
+  await expect(gallery.locator('.day-off')).toContainText(/family/i)
+  const stories = [
+    { name: 'Timmy', caption: /Timmy takes rent in catnip/ },
+    { name: 'Gym', caption: /Recruiting/ },
+    { name: 'KBBQ', caption: /pho/i },
+    { name: 'Games', caption: /Expedition 33/ },
+    { name: 'Lake', caption: /slow walker/i },
+  ]
+  const roll = gallery.getByRole('group', { name: 'Life outside engineering' })
+  await expect(roll.getByRole('button')).toHaveText(stories.map(story => story.name))
+  const photo = gallery.locator('figure img')
+  for (const { name, caption } of stories) {
+    const button = roll.getByRole('button', { name, exact: true })
     await button.click()
+    await expect(gallery.locator('figcaption')).toContainText(caption)
     await expect(button).toHaveAttribute('aria-pressed', 'true')
-    const photo = gallery.locator('figure img')
-    await expect(photo).toHaveAttribute('src', (await button.locator('img').getAttribute('src'))!)
+    await expect(roll.getByRole('button', { pressed: true })).toHaveCount(1)
+    await expect(photo).toHaveAttribute('src', `/assets/express/off-${name.toLowerCase()}.webp`)
+    await expect(photo).toBeVisible()
+    await expect(photo).toHaveAccessibleName(/\S/)
     await photo.evaluate((img: HTMLImageElement) => img.decode())
   }
+})
+
+test('the photo roll stays in view and loads the large photos on demand', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', req => {
+    const match = req.url().match(/\/express\/off-(timmy|gym|kbbq|games|lake)\.webp$/)
+    if (match) requests.push(match[1])
+  })
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await open(page, '/#offgrid')
+  const roll = page.getByRole('group', { name: 'Life outside engineering' })
+  await roll.locator('img').evaluateAll(images => Promise.all(images.map(img => (img as HTMLImageElement).decode())))
+  await expect(roll).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => requests).toEqual(['timmy'])
+  const top = (await roll.boundingBox())!.y
+  await roll.getByRole('button', { name: 'Lake' }).press('Enter')
+  await expect.poll(() => requests).toEqual(['timmy', 'lake'])
+  expect((await roll.boundingBox())!.y).toBeCloseTo(top, 0)
+})
+
+test('all five photos are reachable on a short phone without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 620 })
+  await open(page, '/#offgrid')
+  const roll = page.getByRole('group', { name: 'Life outside engineering' })
+  await expect(roll).toBeInViewport({ ratio: 1 })
+  await page.reload()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(roll).toBeInViewport({ ratio: 1 })
 })
 
 test('the engineering reels load only on demand and close by keyboard', async ({ page }) => {

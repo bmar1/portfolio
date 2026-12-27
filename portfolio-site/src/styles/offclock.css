@@ -1,12 +1,12 @@
 .nc #offgrid.after-hours {
-  padding-block: clamp(3rem, 6vw, 7rem);
+  padding-block: clamp(2.75rem, 4vw, 5rem) clamp(4rem, 6vw, 7rem);
   overflow: hidden;
   background: radial-gradient(ellipse at 23% 48%, #36182e, transparent 55%), var(--night);
   & .wrap {
     display: grid;
     grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
-    gap: 7%;
-    align-items: center;
+    gap: 6%;
+    align-items: start;
   }
   & h2 {
     font-size: clamp(3rem, 7vw, 7rem);
@@ -15,17 +15,24 @@
   }
   & p { color: var(--soft); font-size: clamp(1rem, 1.32vw, 1.26rem); line-height: 1.4; max-width: 51ch; }
   & img { display: block; object-fit: cover; width: 100%; }
-  & .engineering { padding-top: min(7vw, 7rem); }
+  & .after-hours__notes { padding-top: clamp(1.8rem, 3.2vw, 3.75rem); }
+  & .day-off p:first-child {
+    color: var(--ink); font-size: clamp(1.65rem, 2.55vw, 2.75rem); font-weight: 630;
+    line-height: 1.08; letter-spacing: -.04em; text-wrap: balance;
+  }
+  & .day-off p + p { margin-top: .9rem; }
+  & .engineering { margin-top: clamp(1.5rem, 2.7vw, 3rem); }
+  & .engineering p { font-size: 1rem; }
   & .engineering__handle {
     display: inline-flex; gap: .65rem; align-items: center;
     min-height: 44px; margin-bottom: .35rem;
-    font: 700 clamp(1.65rem, 2.3vw, 2.55rem)/1 var(--text);
+    font: 650 clamp(1.3rem, 1.65vw, 1.7rem)/1 var(--text);
     letter-spacing: -.04em; color: var(--cyan);
   }
   & .engineering__handle:hover { color: var(--yellow); }
   & .engineering__films {
-    margin-top: 1.65rem; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(.6rem,1.2vw,1.5rem);
-    & button { display: flex; flex-direction: column; text-align: left; font: 630 clamp(.95rem,1.17vw,1.15rem)/1.17 var(--text); letter-spacing: -.025em; }
+    margin-top: 1.15rem; max-width: 26rem; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(.6rem,1.2vw,1.5rem);
+    & button { display: flex; flex-direction: column; text-align: left; font: 600 1rem/1.22 var(--text); letter-spacing: -.025em; }
     & span { display: block; width: 100%; position: relative; margin-bottom: .8rem; }
     & img { height: auto; aspect-ratio: 9/16; }
     & svg { position: absolute; left: .55rem; bottom: .55rem; background: var(--yellow); color: var(--night); width: 34px; height: 30px; padding: 7px; }
@@ -37,10 +44,10 @@
     position: relative;
     transform: rotate(-2deg);
     box-shadow: 7px 7px #0c1220, 8px 8px #ff79bc99;
-    & img { aspect-ratio: 1.65; height: auto; }
+    & img { aspect-ratio: 4/3; height: auto; }
     &::after {
-      content: ""; position: absolute; left: 37%; top: 0; width: 27%; height: clamp(20px,2.3vw,35px);
-      transform: translateY(-50%) rotate(6deg);
+      content: ""; position: absolute; left: 6%; top: 0; width: 24%; height: clamp(20px,2.3vw,35px);
+      transform: translateY(-50%) rotate(-5deg);
       background: repeating-linear-gradient(115deg,#090d153a 0 4px,transparent 4px 8px),var(--yellow);
       opacity: .9;
     }
@@ -48,11 +55,12 @@
   & h3 { font: 670 clamp(1.7rem,2.45vw,2.45rem)/1.12 var(--text); color: var(--yellow); letter-spacing: -.04em; margin-bottom: .4rem; }
   & .personal__roll {
     display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: clamp(.45rem,1vw,1rem); margin-top: 1.2rem;
-    & button { font: 600 clamp(.72rem,1vw,1rem)/1.2 var(--text); color: var(--soft); }
+    & button { font: 600 clamp(.8125rem,1vw,1rem)/1.2 var(--text); color: var(--soft); scroll-margin-bottom: 4px; }
     & img { aspect-ratio: 1.45; height: auto; margin-bottom: .5rem; opacity: .76; }
     & button:is([aria-pressed="true"],:hover,:focus-visible) { color: var(--cyan); }
     & button:is([aria-pressed="true"],:hover,:focus-visible) img { opacity: 1; outline: 2px solid currentColor; outline-offset: 1px; }
   }
+  & figcaption p { min-height: 5.6em; }
   @media (min-width: 961px) {
     & .personal {
       display: grid;
@@ -65,22 +73,26 @@
     & .personal__print img { aspect-ratio: 1.16; }
     & .personal__roll { margin-top: 0; grid-template-columns: 1fr; gap: clamp(.6rem,1vw,1rem); }
     & .personal__roll img { aspect-ratio: 1.55; margin-bottom: .36rem; }
-    & .personal__roll button { font-size: clamp(.72rem,.97vw,1rem); }
-    & figcaption p { min-height: 2.8em; }
+    & .personal__roll button { font-size: clamp(.8125rem,.97vw,1rem); }
   }
   @media (max-width: 960px) {
-    & .wrap { grid-template-columns: minmax(0,1fr); max-width: 610px; gap: 3rem; }
+    & .wrap { grid-template-columns: minmax(0,1fr); max-width: 610px; gap: 2.2rem; }
     & h2 { font-size: min(13vw,5.4rem); }
-    & .engineering { padding-top: 0; }
+    & .after-hours__notes { padding-top: 0; }
     & .engineering__films { margin-top: 1.25rem; }
     & .engineering__films svg { width: 27px; height: 24px; left: .3rem; bottom: .3rem; padding: 5px; }
-    & .personal__print img { aspect-ratio: 1.07; }
-    & .personal__roll img { aspect-ratio: 1; }
-    & figcaption p { min-height: 3em; }
+    & .personal__roll img { aspect-ratio: 4/3; }
+    @media (min-width: 540px) {
+      & figcaption p { min-height: 4.2em; }
+    }
+    @media (max-height: 700px) {
+      padding-top: 1.6rem;
+      & h2 { margin-bottom: 2rem; }
+      & .personal__print { margin-bottom: 1.35rem; }
+    }
   }
   @media (max-width: 380px) {
     & .personal__roll { gap: .45rem; }
-    & .personal__roll button { font-size: .65rem; letter-spacing: -.03em; }
     & .engineering__films button { font-size: .85rem; }
   }
 }

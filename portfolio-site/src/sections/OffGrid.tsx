@@ -15,16 +15,21 @@ const reels = [
 ]
 
 const photos = [
-  { name: 'Home', src: '/assets/express/off-cat.webp', alt: 'Bilal holding his white cat', position: '50% 41%',
-    title: 'Meet my landlord.', line: 'He runs the household. I just pay rent.' },
-  { name: 'Community', src: '/assets/express/reel-everyone.webp', alt: 'The AWS 101 workshop group at Seneca', position: '50% 55%',
-    title: 'My Seneca crew.', line: 'I started AWS Student Builders at Seneca. This was our first in-person workshop together.' },
-  { name: 'Gym', src: '/assets/express/off-gym.webp', alt: 'Barbell in a neon-lit gym', position: '50% 50%',
-    title: 'At the gym.', line: 'Lifting heavy things, staying consistent and hitting my protein goals.' },
-  { name: 'Trails', src: '/assets/express/off-trails.webp', alt: 'Forest trail overlooking city lights at dusk', position: '50% 50%',
-    title: 'A break from screens.', line: 'A good trail gets me outside and away from my laptop.' },
-  { name: 'Games', src: '/assets/express/alley.webp', alt: 'Neon signs above a Night City alley', position: '35% 50%',
-    title: 'Back in Night City.', line: 'I play for the story and the strategy. You can probably tell which city stuck with me.' },
+  { name: 'Timmy', src: '/assets/express/off-timmy.webp', thumb: '/assets/express/off-timmy-small.webp',
+    alt: 'Timmy, my white cat, burying his face in my palm', position: '50% 100%',
+    title: 'Meet my landlord.', line: 'Timmy takes rent in catnip. When he wants a cuddle, he buries his head in my hand. He goes headfirst into his pillow, too.' },
+  { name: 'Gym', src: '/assets/express/off-gym.webp', thumb: '/assets/express/off-gym-small.webp',
+    alt: 'My gym mirror selfie in headphones and a black and red shirt', position: '50% 0%',
+    title: 'One more rep.', line: 'I like finding out I’m stronger than I thought. Recruiting taught me that, too. I didn’t know how far I’d go until it got hard.' },
+  { name: 'KBBQ', src: '/assets/express/off-kbbq.webp', thumb: '/assets/express/off-kbbq-small.webp',
+    alt: 'Someone turning meat on the tabletop grill at Korean barbecue', position: '65% 45%',
+    title: 'Pass the tongs.', line: 'If my family asks where I want to eat, I’m voting for KBBQ. If we’re getting noodles, it’s a toss-up between pho and ramen.' },
+  { name: 'Games', src: '/assets/express/off-games.webp', thumb: '/assets/express/off-games-small.webp',
+    alt: 'My three gaming monitors glowing above a red-lit desk', position: '76% 50%',
+    title: 'One more game.', line: 'Lately I’ve been hooked on Expedition 33. I still play League, too. You can probably guess how I feel about Cyberpunk.' },
+  { name: 'Lake', src: '/assets/express/off-lake.webp', thumb: '/assets/express/off-lake-small.webp',
+    alt: 'Me smiling by the water on a sunny day at the lake', position: '50% 50%',
+    title: 'A little quiet.', line: 'Sometimes all I want is a quiet walk and time to think. Put me behind a slow walker, though, and suddenly I’m in a hurry.' },
 ]
 
 export default function OffGrid() {
@@ -39,7 +44,7 @@ export default function OffGrid() {
           <h2 id="offgrid-heading"><SignalText>Off the clock</SignalText></h2>
           <figure>
             <div className="personal__print">
-              <img key={photo.src} src={photo.src} alt={photo.alt} style={{ objectPosition: photo.position }} loading="lazy" />
+              <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.position }} loading="lazy" />
             </div>
             <figcaption aria-live="polite">
               <h3>{photo.title}</h3>
@@ -49,31 +54,38 @@ export default function OffGrid() {
           <div className="personal__roll" role="group" aria-label="Life outside engineering">
             {photos.map((item, i) => (
               <button key={item.src} type="button" aria-pressed={selected === i} onClick={() => setSelected(i)}>
-                <img src={item.src} alt="" loading="lazy" style={{ objectPosition: item.position }} />
+                <img src={item.thumb} alt="" loading="lazy" style={{ objectPosition: item.position }} />
                 {item.name}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="engineering">
-          <a className="engineering__handle" href={instagram} target="_blank" rel="noopener noreferrer" aria-label="@bilalu.exe on Instagram">
-            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-              <rect x="2" y="2" width="20" height="20" rx="6" />
-              <circle cx="12" cy="12" r="4.5" /><circle cx="18" cy="6" r=".6" />
-            </svg>
-            @bilalu.exe <ArrowUpRight size={22} aria-hidden />
-          </a>
-          <p>On my engineering page, I share what helped me land four internships and how I build and test software.</p>
-          <div className="engineering__films">
-            {reels.map(reel => (
-              <button key={reel.movie} type="button" onClick={() => setPlaying(reel)}
-                aria-label={'Play ' + reel.name} aria-haspopup="dialog">
-                <span><img src={reel.cover} loading="lazy" alt="" width={540} height={960} />
-                  <Play size={17} fill="currentColor" aria-hidden /></span>
-                {reel.name}
-              </button>
-            ))}
+        <div className="after-hours__notes">
+          <div className="day-off">
+            <p>I like my days off slow and my walks fast.</p>
+            <p>A good day off involves a little rotting. I’ll scroll through Reels, play a few games and sometimes film a couple of videos myself.</p>
+            <p>I like getting to the gym and spending time with my family. Sometimes the quiet moments are my favourite part.</p>
+          </div>
+          <div className="engineering">
+            <a className="engineering__handle" href={instagram} target="_blank" rel="noopener noreferrer" aria-label="@bilalu.exe on Instagram">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <rect x="2" y="2" width="20" height="20" rx="6" />
+                <circle cx="12" cy="12" r="4.5" /><circle cx="18" cy="6" r=".6" />
+              </svg>
+              @bilalu.exe <ArrowUpRight size={22} aria-hidden />
+            </a>
+            <p>I like helping people get unstuck. I share what helped me land four internships and how I test what I build.</p>
+            <div className="engineering__films">
+              {reels.map(reel => (
+                <button key={reel.movie} type="button" onClick={() => setPlaying(reel)}
+                  aria-label={'Play ' + reel.name} aria-haspopup="dialog">
+                  <span><img src={reel.cover} loading="lazy" alt="" width={540} height={960} />
+                    <Play size={17} fill="currentColor" aria-hidden /></span>
+                  {reel.name}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
