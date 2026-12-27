@@ -12,6 +12,7 @@ const source = (name: string) => normalizePath(resolve('src', name))
 // at runtime by Plaza.tsx, Leadership.tsx and Projects.tsx respectively.
 const files = new Set([
   ...['ride', 'ride-tall'].flatMap(stem => ['.webp', '.mp4', '-glass.mp4'].map(ext => stem + ext)),
+  'ride-tall-4k.webp', 'ride-tall-4k.mp4',
   ...REEL.map(shot => shot.file + '.webp'),
   'skyline-1280.webp', 'japantown.webp', 'spadina.webp',
 ].map(name => 'assets/express/' + name))

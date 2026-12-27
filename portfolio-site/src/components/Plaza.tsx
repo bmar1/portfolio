@@ -16,7 +16,12 @@ export default function Plaza({ onExit }: Props) {
   const [tall] = useState(() => matchMedia(portraitQuery).matches)
   const [transfer, setTransfer] = useState(false)
   const [glass] = useState(() => new URLSearchParams(location.search).get('reveal') === 'glass')
-  const file = '/assets/express/ride' + (tall ? '-tall' : '')
+  // Select once per arrival so a resize cannot restart the film.
+  const [file] = useState(() => {
+    if (!tall) return '/assets/express/ride'
+    if (!glass && innerHeight * devicePixelRatio > 1920) return '/assets/express/ride-tall-4k'
+    return '/assets/express/ride-tall'
+  })
 
   useEffect(() => {
     const clip = video.current!
@@ -40,7 +45,22 @@ export default function Plaza({ onExit }: Props) {
       clearTimeout(slow)
       if (stage.current) stage.current.dataset.playing = ''
     }, { once: true, signal })
-    clip.play().catch(leave)
+    // Let the browser paint the first 4K frame and settle the page fonts
+    // before starting the film clock. Some mobile browsers need play() to
+    // begin buffering, so bound this preparation even without canplay.
+    let started = false
+    const play = () => {
+      if (started || signal.aborted) return
+      started = true
+      clip.play().catch(leave)
+    }
+    const prepare = async () => {
+      await document.fonts.ready
+      if (!started && !signal.aborted) requestAnimationFrame(() => requestAnimationFrame(play))
+    }
+    const fallback = window.setTimeout(play, 200)
+    if (clip.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) void prepare()
+    else clip.addEventListener('canplay', prepare, { once: true, signal })
     window.addEventListener('hashchange', leave, { signal })
     window.addEventListener('pagehide', leave, { signal })
     window.addEventListener('scroll', () => { if (window.scrollY > 2) leave() }, { passive: true, signal })
@@ -56,6 +76,7 @@ export default function Plaza({ onExit }: Props) {
       controller.abort()
       clearTimeout(slow)
       clearTimeout(limit)
+      clearTimeout(fallback)
       clip.pause()
     }
   }, [onExit, glass])
@@ -89,7 +110,7 @@ export default function Plaza({ onExit }: Props) {
   return (
     <div className="plaza" ref={stage} data-glass={glass || undefined} data-transfer={transfer || undefined}>
       <div className="plaza__view" aria-hidden>
-        <video ref={video} muted playsInline disablePictureInPicture poster={file + '.webp'}
+        <video ref={video} preload="auto" muted playsInline disablePictureInPicture poster={file + '.webp'}
           src={file + (glass ? '-glass.mp4' : '.mp4')} onError={onExit} onEnded={() => setTransfer(true)} />
       </div>
       <div className="plaza__location" aria-hidden>
