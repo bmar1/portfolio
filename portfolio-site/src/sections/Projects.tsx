@@ -67,16 +67,14 @@ export function ProjectStory({ id, onClose }: { id: ProjectId; onClose: () => vo
 
 interface Props {
   city: City
-  onExplore: (id: ProjectId) => void
   onStory: (id: ProjectId) => void
 }
 
-export default function Projects({ city, onExplore, onStory }: Props) {
+export default function Projects({ city, onStory }: Props) {
   const [front, setFront] = useState<ProjectId>('nest')
   const select = useCallback((id: typeof IDS[number]) => {
     setFront(id === 'projects' ? 'nest' : id)
-    if (id !== 'projects') onExplore(id)
-  }, [onExplore])
+  }, [])
   useHashTarget(IDS, select)
 
   return (
@@ -103,8 +101,7 @@ export default function Projects({ city, onExplore, onStory }: Props) {
         {boards.map((b) => {
           const proof = b.outcomes[b.proof]
           return (
-            <div key={b.id} className="panel-x" data-project={b.id} id={`${b.id}-panel`} hidden={front !== b.id}
-              onClick={() => onExplore(b.id)}>
+            <div key={b.id} className="panel-x" data-project={b.id} id={`${b.id}-panel`} hidden={front !== b.id}>
               <div className="panel-x__copy">
                 <h3><span className="sr-only">{b.name}: </span>{b.headline}</h3>
                 <p>{b.story}</p>

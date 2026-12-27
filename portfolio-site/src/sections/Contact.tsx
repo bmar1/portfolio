@@ -1,37 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, MessageSquareText, PhoneCall, TramFront } from 'lucide-react'
-import type { ProjectId } from '../content/journey'
-import { PROJECTS } from '../content/projects'
+import { ArrowUp, ArrowUpRight, Check, Copy, Download, PhoneCall, TramFront } from 'lucide-react'
+import { GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL } from '../constants/social'
 import { CONTACT, PROFILE } from '../content/profile'
-import Terminal from '../components/Terminal'
 import TextPortrait from '../components/TextPortrait'
 import '../styles/call.css'
 import '../styles/holocall.css'
 
-// Each line of dialogue gets its own short pattern on the receiver.
-const WAVES = [0, 1, 2].map(phase => Array.from({ length: 99 }, (_, n) => {
-  const height = 1 + Math.round(19 * Math.abs(Math.sin(n * .15 + phase) * Math.cos(n * 1.25 + phase)))
-  return `M${4 + n * 4} ${22 - height}v${2 * height}`
-}).join(''))
+const wave = Array.from({ length: 99 }, (_, n) => {
+  const height = 1 + Math.round(19 * Math.abs(Math.sin(n * .15) * Math.cos(n * 1.25)))
+  return 'M' + (4 + n * 4) + ' ' + (22 - height) + 'v' + (2 * height)
+}).join('')
 
-interface Props {
-  lastProject: ProjectId | null
-  onStory: (id: ProjectId) => void
-}
-
-export default function Contact({ lastProject, onStory }: Props) {
-  const [cat, setCat] = useState(false)
-  const [message, setMessage] = useState(false)
-  const [topic, setTopic] = useState(0)
-  const project = PROJECTS.find((p) => p.id === lastProject)?.name
-  const topics = [
-    { subject: 'I’m hiring for summer 2027.', reply: 'What’s the team working on?' },
-    {
-      subject: `How did you build ${project ?? 'Nest'}?`,
-      reply: lastProject === 'plated' ? 'Plated checks stored prices first.' : 'Nest checks rental sites in parallel.',
-    },
-    { subject: 'Just saying hi.', reply: 'Got a favorite spot in Night City?' },
-  ]
+export default function Contact() {
+  const [status, setStatus] = useState('Copy')
+  const reset = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(reset.current), [])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT.email)
+      setStatus('Copied')
+    } catch {
+      const address = document.getElementById('call-address')
+      if (address) window.getSelection()?.selectAllChildren(address)
+      setStatus('Selected')
+    }
+    window.clearTimeout(reset.current)
+    reset.current = window.setTimeout(() => setStatus('Copy'), 2500)
+  }
 
   const portrait = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -45,67 +40,49 @@ export default function Contact({ lastProject, onStory }: Props) {
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
-    if (!cat) return
-    portrait.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-    const timer = setTimeout(() => setCat(false), 10000)
-    return () => clearTimeout(timer)
-  }, [cat])
-
   return (
     <section id="contact" className="call" aria-labelledby="contact-heading">
       <img className="call__street" src="/assets/express/alley.webp" loading="lazy" alt="" />
       <div className="wrap call__body">
-        <div className="call__title">
-          <span>{CONTACT.availability.text}</span>
-          <h2 id="contact-heading">Let’s talk</h2>
-          <p className="call__reply" aria-live="polite" aria-atomic="true">
-            <b>Bilal</b> {topics[topic].reply}
-          </p>
-        </div>
-
-        <div className="holo" ref={portrait}>
-          <div className="holo__bar">
-            {message ? <MessageSquareText size={19} aria-hidden /> : <PhoneCall size={19} aria-hidden />}
-            {message ? 'Message' : 'Holocall'}
-            <span className="holo__route"><TramFront size={16} aria-hidden />501 Queen</span>
-          </div>
-          <div className="holo__screen" id="call-portrait">
-            {message ? (
-              <p>I’m Bilal. I build backends in Toronto. Send me a note about a role, a project, or your favorite spot in Night City.</p>
-            ) : (
-              <div className="holo__figure" data-cat={cat || undefined} aria-hidden>
-                <TextPortrait cat={cat} />
-                <svg className="holo__marks" viewBox="0 0 400 360" preserveAspectRatio="none" fill="none">
-                  <path d="M42 15H15V43M358 15H385V43M15 267V295H42M358 295H385V267" />
-                  <path d="M11 138H17M11 148H17M11 158H24M11 168H17M11 178H17M389 138H383M389 148H383M389 158H376M389 168H383M389 178H383" />
-                </svg>
-                <svg key={topic} className="holo__wave" viewBox="0 0 400 44" preserveAspectRatio="none">
-                  <path d={WAVES[topic]} />
-                </svg>
-              </div>
-            )}
-          </div>
-          <div className="holo__lower">
-            <strong>{cat ? 'The landlord' : PROFILE.name}</strong>
-            {cat ? (
-              <button className="restore" onClick={() => setCat(false)}>Restore Bilal’s portrait</button>
-            ) : (
-              <button type="button" aria-controls="call-portrait" onClick={() => setMessage(!message)}>
-                {message ? 'Show holocall' : 'Read as text'}
-              </button>
-            )}
-          </div>
-        </div>
-
         <div className="call__copy">
-          <Terminal subjects={topics.map(item => item.subject)} choice={topic} onChoice={setTopic}
-            onCat={() => { setMessage(false); setCat(true) }} />
-          {lastProject ? (
-            <button className="return-link" onClick={() => onStory(lastProject)}>
-              Revisit {project}’s engineering story <ArrowUpRight size={18} aria-hidden />
+          <h2 id="contact-heading">Let’s talk</h2>
+          <div className="call__email">
+            <a href={'mailto:' + CONTACT.email} id="call-address">{CONTACT.email}</a>
+            <button type="button" aria-label="Copy email address" onClick={copy}>
+              {status === 'Copied' ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
+              <span aria-live="polite">{status}</span>
             </button>
-          ) : <a className="return-link" href="#projects">Explore my projects <ArrowUp size={18} aria-hidden /></a>}
+          </div>
+          <div className="call__links">
+            <a href={LINKEDIN_PROFILE_URL} target="_blank" rel="noopener noreferrer">
+              LinkedIn <ArrowUpRight size={18} aria-hidden />
+            </a>
+            <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
+              GitHub <ArrowUpRight size={18} aria-hidden />
+            </a>
+            <a href="/assets/Bilal_Umar_Resume_SWE.pdf" download="Bilal_Umar_SWE_Resume.pdf">
+              Resume PDF <Download size={17} aria-hidden />
+            </a>
+          </div>
+        </div>
+        <div className="holo" ref={portrait} aria-hidden>
+          <div className="holo__bar">
+            <PhoneCall size={19} /> Holocall
+            <span className="holo__route"><TramFront size={16} />501 Queen</span>
+          </div>
+          <div className="holo__screen">
+            <div className="holo__figure">
+              <TextPortrait cat={false} />
+            <svg className="holo__marks" viewBox="0 0 400 360" preserveAspectRatio="none" fill="none">
+              <path d="M42 15H15V43M358 15H385V43M15 267V295H42M358 295H385V267" />
+              <path d="M11 138H17M11 148H17M11 158H24M11 168H17M11 178H17M389 138H383M389 148H383M389 158H376M389 168H383M389 178H383" />
+            </svg>
+              <svg className="holo__wave" viewBox="0 0 400 44" preserveAspectRatio="none">
+                <path d={wave} />
+              </svg>
+            </div>
+          </div>
+          <div className="holo__lower"><strong>{PROFILE.name}</strong></div>
         </div>
       </div>
 

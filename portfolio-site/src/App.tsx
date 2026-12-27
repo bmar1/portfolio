@@ -15,7 +15,6 @@ import './styles/plaza.css'
 export default function App() {
   useInitialHash()
   const [still, toggle] = useMotionSetting()
-  const [lastProject, remember] = useState<ProjectId | null>(null)
   const [story, setStory] = useState<ProjectId | null>(() => history.state?.story ?? null)
   const storyTrigger = useRef<HTMLElement | null>(null)
 
@@ -48,10 +47,10 @@ export default function App() {
       <main>
         <Hero still={still} />
         <Experience still={still} city="City Center" />
-        <Projects city="City Center" onExplore={remember} onStory={openStory} />
+        <Projects city="City Center" onStory={openStory} />
         <Leadership still={still} />
         <OffGrid />
-        <Contact lastProject={lastProject} onStory={openStory} />
+        <Contact />
       </main>
       {story && <ProjectStory id={story} onClose={() => history.back()} />}
     </div>
