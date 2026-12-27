@@ -1,138 +1,89 @@
-import { Cat, Dumbbell, Gamepad2, Mountain, Network, Salad, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowUpRight, Play } from 'lucide-react'
+import Modal from '../components/Modal'
 import SignalText from '../components/SignalText'
+import '../styles/offclock.css'
 
-type Art = 'photo' | 'icon' | 'diagram'
-
-interface Tile {
-  id: string
-  label: string
-  kicker: string
-  copy: string
-  icon: LucideIcon
-  art: Art
-  img?: string
-  imgAlt?: string
-}
-
-const TILES: Tile[] = [
-  {
-    id: 'cat',
-    label: 'The cat',
-    kicker: 'Landlord',
-    copy: 'He runs the household. I just pay rent.',
-    icon: Cat,
-    art: 'photo',
-    img: '/assets/express/off-cat.webp',
-    imgAlt: 'Bilal holding his white cat',
-  },
-  {
-    id: 'games',
-    label: 'Games',
-    kicker: 'Main quest',
-    copy: 'Strategy and story-driven, nothing competitive. Night City is home base.',
-    icon: Gamepad2,
-    art: 'photo',
-    img: '/assets/express/alley.webp',
-    imgAlt: '',
-  },
-  {
-    id: 'gym',
-    label: 'Gym',
-    kicker: 'Daily quest',
-    copy: 'Lifting heavy things, consistently.',
-    icon: Dumbbell,
-    art: 'photo',
-    img: '/assets/express/off-gym.webp',
-    imgAlt: '',
-  },
-  {
-    id: 'food',
-    label: 'Eating clean',
-    kicker: 'Buff active',
-    copy: 'Protein goals, minimal fuss.',
-    icon: Salad,
-    art: 'icon',
-  },
-  {
-    id: 'systems',
-    label: 'System design',
-    kicker: 'Side quest',
-    copy: 'Distributed systems, for fun, on weekends.',
-    icon: Network,
-    art: 'diagram',
-  },
-  {
-    id: 'trails',
-    label: 'Trails',
-    kicker: 'Offline',
-    copy: 'A good break from screens.',
-    icon: Mountain,
-    art: 'photo',
-    img: '/assets/express/off-trails.webp',
-    imgAlt: '',
-  },
+const instagram = 'https://www.instagram.com/bilalu.exe/'
+const reels = [
+  { name: 'A week as an intern', cover: '/assets/express/intern-week.webp', movie: '/assets/express/intern-week.mp4',
+    caption: 'The GO train, scrum, shawarma, AWS planning and filming after work.' },
+  { name: 'Four internships', cover: '/assets/express/intern-rank.webp', movie: '/assets/express/intern-rank.mp4',
+    caption: 'I rank the things I tried while applying for internships, from mass applications to building projects with users.' },
+  { name: 'Did that save?', cover: '/assets/express/test-save.webp', movie: '/assets/express/test-save.mp4',
+    caption: 'An API request times out, but the screen says “Saved.” I test the failure and give the user a way to retry.' },
 ]
 
-function Diagram() {
-  return (
-    <svg className="bento-diagram" viewBox="0 0 240 110" aria-hidden>
-      <rect x="6" y="40" width="46" height="28" />
-      <rect x="92" y="40" width="56" height="28" className="is-queue" />
-      <rect x="188" y="8" width="46" height="24" />
-      <rect x="188" y="43" width="46" height="24" />
-      <rect x="188" y="78" width="46" height="24" />
-      <path d="M52 54 H92 M148 54 H168 V20 H188 M168 54 H188 M168 54 V90 H188" />
-      <text x="29" y="58">api</text>
-      <text x="120" y="58">queue</text>
-      <text x="211" y="24">w1</text>
-      <text x="211" y="59">w2</text>
-      <text x="211" y="94">w3</text>
-    </svg>
-  )
-}
+const photos = [
+  { name: 'Home', src: '/assets/express/off-cat.webp', alt: 'Bilal holding his white cat', position: '50% 41%',
+    title: 'Meet my landlord.', line: 'He runs the household. I just pay rent.' },
+  { name: 'Community', src: '/assets/express/reel-everyone.webp', alt: 'The AWS 101 workshop group at Seneca', position: '50% 55%',
+    title: 'My Seneca crew.', line: 'I started AWS Student Builders at Seneca. This was our first in-person workshop together.' },
+  { name: 'Gym', src: '/assets/express/off-gym.webp', alt: 'Barbell in a neon-lit gym', position: '50% 50%',
+    title: 'At the gym.', line: 'Lifting heavy things, staying consistent and hitting my protein goals.' },
+  { name: 'Trails', src: '/assets/express/off-trails.webp', alt: 'Forest trail overlooking city lights at dusk', position: '50% 50%',
+    title: 'A break from screens.', line: 'A good trail gets me outside and away from my laptop.' },
+  { name: 'Games', src: '/assets/express/alley.webp', alt: 'Neon signs above a Night City alley', position: '35% 50%',
+    title: 'Back in Night City.', line: 'I play for the story and the strategy. You can probably tell which city stuck with me.' },
+]
 
 export default function OffGrid() {
+  const [selected, setSelected] = useState(0)
+  const [playing, setPlaying] = useState<typeof reels[number] | null>(null)
+  const photo = photos[selected]
+
   return (
-    <section id="offgrid" aria-labelledby="offgrid-heading">
+    <section id="offgrid" className="after-hours" aria-labelledby="offgrid-heading">
       <div className="wrap">
-        <h2 id="offgrid-heading"><SignalText>Off the clock</SignalText></h2>
-        <p className="section-lede">Gym, trails, a new game, and a very loud cat.</p>
+        <div className="personal">
+          <h2 id="offgrid-heading"><SignalText>Off the clock</SignalText></h2>
+          <figure>
+            <div className="personal__print">
+              <img key={photo.src} src={photo.src} alt={photo.alt} style={{ objectPosition: photo.position }} loading="lazy" />
+            </div>
+            <figcaption aria-live="polite">
+              <h3>{photo.title}</h3>
+              <p>{photo.line}</p>
+            </figcaption>
+          </figure>
+          <div className="personal__roll" role="group" aria-label="Life outside engineering">
+            {photos.map((item, i) => (
+              <button key={item.src} type="button" aria-pressed={selected === i} onClick={() => setSelected(i)}>
+                <img src={item.src} alt="" loading="lazy" style={{ objectPosition: item.position }} />
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </div>
 
-        <ul className="bento">
-          {TILES.map((t) => {
-            const Icon = t.icon
-            const photo = Boolean(t.img)
-            return (
-              <li
-                key={t.id}
-                className={`cp-card bento-tile bento-${t.id}${photo ? ' has-photo' : ` art-${t.art}`}`}
-              >
-                {photo && (
-                  <img
-                    src={t.img}
-                    alt={t.imgAlt ?? ''}
-                    className="bento-tile__img"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
-                {!photo && t.art === 'diagram' && <Diagram />}
-                {!photo && t.art !== 'diagram' && (
-                  <Icon className="bento-tile__glyph" strokeWidth={1.25} aria-hidden />
-                )}
-
-                <div className="bento-tile__text">
-                  <span className="bento-tile__kicker">
-                    <Icon size={14} aria-hidden /> {t.kicker}
-                  </span>
-                  <h3 className="bento-tile__label">{t.label}</h3>
-                  <p>{t.copy}</p>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="engineering">
+          <a className="engineering__handle" href={instagram} target="_blank" rel="noopener noreferrer" aria-label="@bilalu.exe on Instagram">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <rect x="2" y="2" width="20" height="20" rx="6" />
+              <circle cx="12" cy="12" r="4.5" /><circle cx="18" cy="6" r=".6" />
+            </svg>
+            @bilalu.exe <ArrowUpRight size={22} aria-hidden />
+          </a>
+          <p>On my engineering page, I share what helped me land four internships and how I build and test software.</p>
+          <div className="engineering__films">
+            {reels.map(reel => (
+              <button key={reel.movie} type="button" onClick={() => setPlaying(reel)}
+                aria-label={'Play ' + reel.name} aria-haspopup="dialog">
+                <span><img src={reel.cover} loading="lazy" alt="" width={540} height={960} />
+                  <Play size={17} fill="currentColor" aria-hidden /></span>
+                {reel.name}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
+      {playing && (
+        <Modal className="engineering-film" label={playing.name} onClose={() => setPlaying(null)}>
+          <video controls autoPlay playsInline muted poster={playing.cover} src={playing.movie} aria-label={playing.name} />
+          <p>{playing.caption}</p>
+          <a href={instagram} target="_blank" rel="noopener noreferrer">More on Instagram <ArrowUpRight size={16} aria-hidden /></a>
+        </Modal>
+      )}
     </section>
   )
 }

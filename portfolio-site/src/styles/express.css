@@ -383,40 +383,6 @@ html:has(.nc) { scroll-behavior: auto; }
   }
 }
 
-.nc #offgrid {
-  padding: clamp(3rem,6vw,6rem) 0;
-  background: radial-gradient(ellipse at 72% 41%,#221630,transparent 68%),linear-gradient(#070a14,var(--night));
-  & h2 { text-shadow: 1px 1px #bd387e,0 0 35px #f850ab22; }
-  & .section-lede { font: 460 1.125rem/1.5 var(--text); margin: 1rem 0 2rem; color: var(--soft); }
-  & h3 { font: 650 1.5rem/1.2 var(--text); letter-spacing: -.035em; }
-  & .bento-tile__kicker { font: 500 .77rem/1.6 var(--code); letter-spacing: .07em; }
-  & .bento-tile__text p { color: #e4edf6; font-size: 1rem; }
-  & .bento-tile, & .bento-tile::before, & .bento-diagram path { animation: none; }
-  & .bento-cat img { object-position: center 43%; }
-  & .bento-tile.has-photo::after { background: linear-gradient(transparent 20%,#050508c9 67%,#050508f2); }
-  & .bento-cat.has-photo::after { background: linear-gradient(transparent 61%,#050508e6 86%); }
-  & .bento-games { --trim: #ff87bf; }
-  & .bento-diagram { width: min(200px,50%); top: .6rem; }
-  @media (min-width: 900px) {
-    & .bento { grid-template-columns: repeat(2,minmax(0,.85fr)) repeat(2,minmax(0,1fr)); grid-auto-rows: minmax(14rem,auto); }
-    & .bento-cat { grid-row: span 3; }
-    & .bento-systems, & .bento-trails { grid-column: span 1; }
-    & .bento-diagram { width: min(195px,85%); }
-  }
-  @media (max-width: 899px) {
-    & .bento-cat { min-height: min(130vw,620px); }
-  }
-  @media (max-width: 559px) {
-    & .bento-tile.has-photo { display: grid; padding: 0; }
-    & .bento-cat.has-photo { min-height: 0; }
-    & .bento-tile.has-photo::after { content: none; }
-    & .bento-tile.has-photo img { position: static; aspect-ratio: 1.85; height: auto; }
-    & .bento-tile.bento-cat img { aspect-ratio: .95; }
-    & .bento-tile.has-photo .bento-tile__text { padding: 1rem; }
-    & .bento-tile.has-photo .bento-tile__kicker { padding: 0; background: none; }
-  }
-}
-
 .nc .modal {
   width: min(92vw, 860px); max-width: none; max-height: 90svh; overflow: hidden;
   margin: auto; padding: 0; border: 0; border-top: 3px solid var(--yellow); background: #0c131c; color: var(--ink);
