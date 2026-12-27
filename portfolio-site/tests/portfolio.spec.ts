@@ -28,7 +28,7 @@ test('name, intro, and links are there without JavaScript', async ({ browser, ba
   await page.close()
 })
 
-test('high-density screens use the original skyline detail and a dedicated phone crop', async ({ browser, baseURL }) => {
+test('high-density screens use the 4K city finish and a matching phone crop', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, deviceScaleFactor: 2, viewport: PHONE })
   await open(page)
   const skyline = page.locator('.skyline img')
@@ -36,26 +36,24 @@ test('high-density screens use the original skyline detail and a dedicated phone
     await img.decode()
     return [img.naturalWidth, img.naturalHeight]
   })
-  await expect.poll(dimensions).toEqual([1440, 1885])
+  await expect.poll(dimensions).toEqual([1760, 1440])
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect.poll(dimensions).toEqual([3840, 2160])
   await page.close()
 })
 
-test('the phone journey remains reachable with enlarged browser text', async ({ page }) => {
+test('phone navigation remains reachable with enlarged browser text', async ({ page }) => {
   await page.setViewportSize(PHONE)
   const client = await page.context().newCDPSession(page)
   await client.send('Page.setFontSizes', { fontSizes: { standard: 24 } })
   await open(page)
   await expect(page.locator('html')).toHaveCSS('font-size', '24px')
-  for (const button of await page.locator('.journey button, .hero-x__actions a, .site-nav button:visible').all()) {
+  for (const button of await page.locator('.intro-replay, .hero-x__actions a, .site-nav button:visible').all()) {
     const rect = (await button.boundingBox())!
     expect(rect.x).toBeGreaterThanOrEqual(0)
     expect(rect.x + rect.width).toBeLessThanOrEqual(PHONE.width)
   }
-  await page.getByRole('button', { name: 'Show Toronto' }).click()
-  await expect(page.locator('.locator')).toHaveCount(1)
-  await expect(page.locator('.locator')).toContainText('Waterfront')
+  await expect(page.locator('.hero-x__role')).toHaveText('Software engineer in Toronto.')
 })
 
 test('the fallback survives a failed script download', async ({ page }) => {
@@ -146,41 +144,59 @@ test('Back closes a project story before changing the selected billboard', async
   await expect(page.getByRole('link', { name: 'Visit Plated' })).toBeFocused()
 })
 
-test('the workshop waits for its photo and pauses when only controls remain onscreen', async ({ page }) => {
+test('the workshop holds Room until Welcome loads and pauses offscreen', async ({ page }) => {
   await page.setViewportSize(PHONE)
   let resume!: () => void
   const delay = new Promise<void>((resolve) => { resume = resolve })
-  await page.route('**/reel-room.webp', async (route) => {
+  await page.route('**/crew-welcome.webp', async (route) => {
     await delay
     await route.continue()
   })
-  await open(page, '/#leadership')
+  await page.goto('/#leadership', { waitUntil: 'domcontentloaded' })
   const stage = page.locator('.workshop__stage')
   await stage.scrollIntoViewIfNeeded()
-  const requested = page.waitForRequest('**/reel-room.webp')
-  await page.getByRole('button', { name: 'Replay workshop' }).click()
-  await requested
-  await expect(stage.getByRole('img', { name: /together after AWS/ })).toBeVisible()
-  resume()
+  await expect(stage).toHaveAttribute('data-shot', 'Room')
+  await expect(page.locator('.watch')).toHaveText('Pause')
+  await expect(stage).toHaveAttribute('aria-busy', 'true', { timeout: 8000 })
   await expect(stage.getByRole('img', { name: /Students watching/ })).toBeVisible()
+  await expect(stage).toContainText('Doors open')
+  resume()
+  await expect(stage).toHaveAttribute('data-shot', 'Welcome')
+  await expect(stage).toHaveAttribute('aria-busy', 'false')
   await stage.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom + 1))
   await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible()
-  await expect(stage.getByRole('img', { name: /Students watching/ })).toBeVisible()
+  await expect(stage.getByRole('img', { name: /welcoming the room/ })).toBeVisible()
 })
 
-test('the workshop starts at the group photo, pauses and keeps the moment across perspectives', async ({ page }) => {
-  await open(page, '/#leadership')
+test('the billboard starts at Room automatically and keeps the finale across perspectives', async ({ page }) => {
+  await open(page, '/#community')
   const stops = page.getByRole('group', { name: 'Moments from the workshop' })
-  await expect(stops.getByRole('button', { name: 'Everyone' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Replay workshop' }).click()
+  const layer = page.getByRole('group', { name: 'Workshop perspective' })
+  const organizer = layer.getByRole('button', { name: 'Organizer' })
+  const stage = page.locator('.workshop__stage')
+  await expect(stage).toBeInViewport()
+  await expect(stops.getByRole('button', { name: 'Room' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(organizer).toHaveAttribute('aria-pressed', 'true')
+  await expect(stage).toContainText('Doors open')
+  await expect(page.locator('.watch')).toHaveText('Pause')
+  await expect(stage).toHaveAttribute('data-shot', 'Welcome', { timeout: 7500 })
+  await expect(stage.locator('.workshop__scan')).toHaveCount(1)
+  await expect(stage.locator('.workshop__progress')).toHaveCount(1)
   await page.getByRole('button', { name: 'Pause' }).click()
-  for (const name of ['Lab', 'Welcome', 'Everyone']) {
-    await stops.getByRole('button', { name }).click()
-    await expect(stops.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true')
-  }
-  await page.getByRole('button', { name: 'Behind the scenes' }).click()
+  await stops.getByRole('button', { name: 'Lab' }).click()
+  await expect(stage).toContainText('First deployment')
+  await expect(page.locator('.workshop__caption')).toContainText('recorded walkthroughs')
+  await stops.getByRole('button', { name: 'Lab' }).press('ArrowRight')
+  await expect(stage).toHaveAttribute('data-shot', 'Kahoot')
+  await stops.getByRole('button', { name: 'Everyone' }).click()
+  await expect(stage.getByRole('img', { name: /together after AWS/ })).toBeVisible()
+  await layer.getByRole('button', { name: 'In the room' }).click()
+  await expect(page.locator('.workshop__caption')).toContainText('The people who made')
+  await organizer.click()
   await expect(page.getByText(/93 had joined/)).toBeVisible()
   await expect(stops.getByRole('button', { name: 'Everyone' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Replay workshop' }).click()
+  await expect(stage).toHaveAttribute('data-shot', 'Room')
 })
 
 test('GDG shows its numbers', async ({ page }) => {
@@ -194,27 +210,35 @@ test('leadership results and links need no playback', async ({ page }) => {
   await expect(page.getByText(/20\+ certification vouchers/)).toBeVisible()
 })
 
-test('the hero states the engineering line, and contact still shows availability', async ({ page }) => {
+test('the hero states the engineering line and availability', async ({ page }) => {
   await open(page)
-  await expect(page.locator('#hero')).toContainText('Backend developer in Toronto.')
+  await expect(page.locator('#hero')).toContainText('Software engineer in Toronto.')
   await expect(page.locator('#hero')).toContainText('22 configuration screens')
   await expect(page.locator('.availability:visible')).toBeInViewport()
-  await expect(page.locator('#contact')).toContainText('Available Summer 2027')
+  await expect(page.locator('#hero')).toContainText('Available Summer 2027')
 })
 
-test('replay frames the caption, pauses on layer change and stops behind the header', async ({ page }) => {
+test('workshop playback frames the caption, pauses on layer change and stops behind the header', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await open(page, '/#leadership')
-  await page.getByRole('button', { name: 'Replay workshop' }).click()
+  await expect(page.locator('.watch')).toHaveText('Pause')
   const stage = page.locator('.workshop__stage')
   await expect(stage.getByRole('img', { name: /Students watching/ })).toBeVisible()
-  await expect(page.locator('.workshop > p')).toBeInViewport({ ratio: .99 })
-  await page.getByRole('button', { name: 'Behind the scenes' }).click()
+  await expect(stage).toBeInViewport({ ratio: .45 })
+  await expect(stage).toHaveAttribute('aria-busy', 'false')
+  await expect(stage.locator('.workshop__scan canvas')).toBeVisible()
+  const room = page.getByRole('button', { name: 'In the room', exact: true })
+  await room.click()
+  await expect(room).toHaveAttribute('aria-pressed', 'true')
   const resume = page.getByRole('button', { name: 'Resume', exact: true })
   await expect(resume).toBeVisible()
+  await expect(stage.locator('.workshop__scan')).toHaveCount(0)
+  await expect(page.locator('.workshop__caption')).toContainText('Our first in-person AWS workshop')
+  await page.getByRole('button', { name: 'Organizer', exact: true }).click()
   await expect(stage).toContainText('60 registrations')
   await expect(page.locator('.workshop__scan canvas')).toBeVisible()
   await resume.click()
+  await expect(page.locator('.workshop__caption')).toBeInViewport({ ratio: .99 })
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   await stage.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - 50))
   await expect(resume).toBeVisible()
@@ -222,74 +246,61 @@ test('replay frames the caption, pauses on layer change and stops behind the hea
   await expect(page.locator('#hero')).toBeInViewport()
 })
 
-test('a late city response cannot override a newer selection; the destination reaches Projects', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await open(page)
-  let release!: () => void
-  const delay = new Promise<void>((resolve) => { release = resolve })
-  await page.route('**/japantown-hd.webp', async (route) => {
-    await delay
-    await route.continue()
-  })
-  await page.getByRole('button', { name: 'Show Japantown' }).click()
-  await page.getByRole('button', { name: 'Show Toronto' }).click()
-  await expect(page.locator('.street-sign')).toContainText('Queen & Spadina')
-  const received = page.waitForResponse('**/japantown-hd.webp')
-  release()
-  await received
-  await expect(page.locator('.skyline')).toHaveAttribute('data-city', 'Toronto')
-  await expect(page.locator('.pillar')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Show City Center' }).click()
-  await expect(page.locator('.street-sign')).toHaveCount(0)
-})
-
-test('a failed destination leaves the last skyline usable', async ({ page }) => {
-  await page.route('**/japantown-hd.webp', (r) => r.abort())
-  await open(page)
-  await page.getByRole('button', { name: 'Show Japantown' }).click()
-  await expect(page.locator('.journey output')).toContainText('retry')
+test('City Center is the only skyline, including with motion off', async ({ page }) => {
+  const streets: string[] = []
+  page.on('request', r => { if (/japantown|waterfront|spadina/i.test(r.url())) streets.push(r.url()) })
+  await open(page, '/#hero')
   await expect(page.locator('.skyline')).toHaveAttribute('data-city', 'City Center')
-  await expect(page.locator('#hero .plain')).toBeInViewport()
-})
-
-test('the route stays put as a cut reverses and settles with motion off', async ({ page }) => {
-  await open(page)
-  const positions = () => page.locator('.journey button').evaluateAll((buttons) =>
-    buttons.map((button) => Math.round(button.getBoundingClientRect().left)))
-  const stops = await positions()
-  await page.getByRole('button', { name: 'Show Toronto' }).click()
-  await expect(page.locator('.pillar')).toBeAttached()
-  expect(await positions()).toEqual(stops)
-  await page.getByRole('button', { name: 'Show City Center' }).click()
-  await expect(page.locator('.map-key')).toContainText('Night City Express')
+  await expect(page.locator('.journey, .pillar, .wipe')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Show (City Center|Toronto|Japantown)$/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Motion', exact: true }).click()
-  await expect(page.locator('.skyline')).toHaveAttribute('data-city', 'City Center')
-  await expect(page.locator('.pillar')).toHaveCount(0)
-  expect(await positions()).toEqual(stops)
+  await expect(page.locator('.window-view')).toHaveJSProperty('paused', true)
+  await expect(page.locator('.skyline img')).toBeVisible()
+  await expect(page.locator('.map-key')).toContainText('Night City Express')
+  expect(streets).toEqual([])
 })
 
-test('a Toronto transfer keeps the street sign clear of navigation', async ({ page }) => {
+test('high density phones preload the full wordmark once', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: PHONE, deviceScaleFactor: 3 })
+  const marks: string[] = []
+  page.on('request', r => { if (/wordmark.*webp$/.test(r.url())) marks.push(r.url()) })
+  await open(page, '/#hero')
+  await expect(page.locator('h1 img')).toHaveJSProperty('currentSrc', baseURL + '/assets/express/wordmark.webp')
+  expect(marks).toEqual([baseURL + '/assets/express/wordmark.webp'])
+  await page.close()
+})
+
+test('project sign stays clear of navigation on phones', async ({ page }) => {
   await page.setViewportSize(PHONE)
-  await open(page)
-  await page.getByRole('button', { name: 'Show Toronto' }).click()
-  await expect(page.locator('.map-key')).toContainText('Via Toronto')
+  await open(page, '/#experience')
   await page.getByRole('button', { name: /^Sikh Sparks/ }).click()
   await page.locator('#sikh-sparks').getByRole('link', { name: /Plated/ }).click()
   await expect(page.locator('#plated')).toBeFocused()
   await expect.poll(() => page.evaluate(() =>
-    document.querySelector('.street-sign')!.getBoundingClientRect().top >=
+    document.querySelector('#projects .stop-location')!.getBoundingClientRect().top >=
     document.querySelector('header')!.getBoundingClientRect().bottom)).toBe(true)
 })
 
 test('reducing motion interrupts the workshop and leaves manual controls', async ({ page }) => {
   await open(page, '/#leadership')
-  await page.getByRole('button', { name: 'Replay workshop' }).click()
+  await expect(page.locator('.watch')).toHaveText('Pause')
+  await expect(page.locator('.workshop__stage')).toHaveAttribute('data-shot', 'Room')
   await page.getByRole('button', { name: 'Motion', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Lab', exact: true }).click()
+  await expect(page.locator('.workshop__stage')).toContainText('First deployment')
+  await page.getByRole('button', { name: 'In the room' }).click()
   await expect(page.getByText(/Laptops out/)).toBeVisible()
+  await page.getByRole('button', { name: 'Group photo' }).click()
+  await expect(page.locator('.workshop__stage')).toHaveAttribute('data-shot', 'Everyone')
   await page.reload()
   await expect(page.getByRole('button', { name: 'Motion', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('.workshop__stage')).toHaveAttribute('data-shot', 'Room')
+  await expect(page.locator('.workshop__progress')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Group photo' }).click()
+  await expect(page.locator('.workshop__stage')).toHaveAttribute('data-shot', 'Everyone')
+  await page.getByRole('button', { name: 'View workshop' }).click()
+  await expect(page.locator('.workshop__stage')).toHaveAttribute('data-shot', 'Room')
 })
 
 test('Nest differentiates slow, failed, repeated and empty runs', async ({ page }) => {
@@ -310,7 +321,7 @@ test('Nest differentiates slow, failed, repeated and empty runs', async ({ page 
   await expect(status).toContainText('40 saved')
 })
 
-test('Plated exposes both cache layers and reopens the story from contact', async ({ page }) => {
+test('Plated exposes both cache layers and its engineering story', async ({ page }) => {
   await open(page, '/#plated')
   const sim = page.locator('#plated-panel')
   await expect(sim.getByRole('status')).toContainText('External calls: 0')
@@ -320,61 +331,70 @@ test('Plated exposes both cache layers and reopens the story from contact', asyn
   await expect(sim.getByRole('status')).toContainText('External calls: 1')
   await sim.getByText('Refresh fails').click()
   await expect(sim.getByRole('status')).toContainText('no available price')
-  await page.getByRole('button', { name: /Revisit Plated/ }).click()
+  await sim.getByRole('button', { name: 'The full story' }).click()
   await expect(page.getByRole('dialog')).toContainText('Plated')
 })
 
-test('the terminal answers, and clears', async ({ page }) => {
+test('Copy uses the same address as the email link', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async (text: string) => { document.body.dataset.copied = text },
+    } })
+  })
   await open(page, '/#contact')
-  const input = page.getByLabel('Type a command')
-  const log = page.getByRole('log')
-  await input.fill('sudo hire bilal')
-  await input.press('Enter')
-  await expect(log).toContainText('Permission granted')
-  await input.fill('nonsense')
-  await input.press('Enter')
-  await expect(log).toContainText('command not found')
-  await input.press('ArrowUp')
-  await expect(input).toHaveValue('nonsense')
-  await input.fill('clear')
-  await input.press('Enter')
-  await expect(log.locator('p')).toHaveCount(0)
-  await page.getByRole('button', { name: 'cat', exact: true }).click()
-  await expect(log).toContainText('I just pay rent')
-  await expect(page.locator('.holo img')).toHaveAttribute('src', /off-cat/)
-  await page.getByRole('button', { name: 'Restore Bilal’s portrait' }).click()
-  await expect(page.locator('.holo img')).toHaveAttribute('src', /avatar/)
-  await input.fill('projects')
-  await input.press('Enter')
-  await expect(page.locator('#nest')).toBeInViewport()
-  await expect(page).toHaveURL(/#projects$/)
-  await page.keyboard.press('Tab')
-  await expect(page.locator('#nest')).toBeFocused()
+  const copy = page.getByRole('button', { name: 'Copy email address' })
+  await copy.click()
+  await expect(copy).toHaveText('Copied')
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'bilalu4540@gmail.com')
 })
 
-test('off the clock shows every tile, photos included', async ({ page }) => {
+test('Off the Clock switches personal photos, including community and gym', async ({ page }) => {
   await open(page, '/#offgrid')
-  const tiles = page.locator('#offgrid li')
-  await expect(tiles).toHaveCount(6)
-  for (const img of await tiles.locator('img').all()) {
-    await img.scrollIntoViewIfNeeded()
-    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
+  const gallery = page.locator('#offgrid')
+  await expect(gallery.locator('h3')).toHaveText('Meet my landlord.')
+  expect((await gallery.locator('figure').boundingBox())!.x).toBeLessThan((await gallery.locator('.engineering').boundingBox())!.x)
+  await page.setViewportSize(PHONE)
+  expect((await gallery.locator('figure').boundingBox())!.y).toBeLessThan((await gallery.locator('.engineering').boundingBox())!.y)
+  const buttons = gallery.locator('.personal__roll button')
+  await expect(buttons).toHaveText(['Home', 'Community', 'Gym', 'Trails', 'Games'])
+  for (const button of await buttons.all()) {
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    const photo = gallery.locator('figure img')
+    await expect(photo).toHaveAttribute('src', (await button.locator('img').getAttribute('src'))!)
+    await photo.evaluate((img: HTMLImageElement) => img.decode())
   }
 })
 
-test('short touch screens show contact actions first and reveal the landlord on demand', async ({ browser, baseURL }) => {
-  const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 375, height: 620 } })
+test('the engineering reels load only on demand and close by keyboard', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  const films: string[] = []
+  page.on('request', req => { if (/\/(intern-week|intern-rank|test-save)\.mp4$/.test(req.url())) films.push(req.url()) })
+  await open(page, '/#offgrid')
+  const area = page.locator('#offgrid')
+  await expect(area.getByRole('link', { name: /bilalu.exe/ })).toHaveAttribute('href', 'https://www.instagram.com/bilalu.exe/')
+  const buttons = area.locator('.engineering__films button')
+  await expect(buttons).toHaveCount(3)
+  expect(films).toHaveLength(0)
+  for (const button of await buttons.all()) {
+    await button.press('Enter')
+    const movie = page.locator('dialog video')
+    await expect(movie).toHaveJSProperty('muted', true)
+    await expect.poll(() => movie.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('dialog')).toHaveCount(0)
+    await expect(button).toBeFocused()
+  }
+  expect(new Set(films).size).toBe(3)
+})
+
+test('short touch screens show contact actions before the portrait', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: {width: 320, height: 620}, hasTouch: true })
   await open(page, '/#contact')
-  await expect(page.getByRole('link', { name: 'Download PDF' })).toBeInViewport({ ratio: 1 })
-  await page.getByRole('button', { name: 'cat', exact: true }).tap()
-  await expect(page.locator('.holo')).toBeInViewport({ ratio: 0.99 })
-  await expect(page.getByRole('log')).toBeInViewport()
-  await page.getByRole('button', { name: /Restore Bilal/ }).tap()
-  const input = page.getByLabel('Type a command')
-  await input.fill('501')
-  await input.press('Enter')
-  await page.getByRole('log').getByRole('link', { name: 'Night City' }).tap()
-  await expect(page.locator('#hero .plain')).toBeInViewport()
+  for (const el of await page.locator('#contact .call__copy :is(button,a)').all()) {
+    await expect(el).toBeInViewport()
+  }
+  expect((await page.locator('#call-address').boundingBox())!.y).toBeLessThan((await page.locator('.holo').boundingBox())!.y)
   await page.close()
 })
 
@@ -385,6 +405,8 @@ test('email copies, and stays readable when the clipboard is blocked', async ({ 
   await open(page, '/#contact')
   await page.getByRole('button', { name: 'Copy' }).click()
   await expect(page.getByRole('link', { name: 'bilalu4540@gmail.com' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy email address' })).toHaveText('Selected')
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe('bilalu4540@gmail.com')
 })
 
 for (const width of [320, 390, 768, 960, 961, 1024, 1280, 1440, 1920]) {

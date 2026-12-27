@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>501 Queen · Shot review</title>
+<style>
+:root{color-scheme:dark;--gold:#fcee0a;--ice:#72f5ff;--line:#293441}
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(14px,2.4vw,48px);max-width:1700px;background:#070a12;color:#f6f9ff;font:16px/1.45 "Segoe UI",sans-serif}
+header,nav,.meta,.controls,section,footer{display:flex;align-items:center;gap:1.1em}header{justify-content:space-between;padding-bottom:18px}
+h1,b{margin:0;font-weight:750;letter-spacing:-.035em}h1{font-size:clamp(21px,2vw,32px)}h1 span{display:inline-block;transform:skew(-8deg);background:var(--gold);color:#060912;padding:0 .32em;margin-right:.45em;font-weight:900}
+a{color:var(--ice);text-underline-offset:4px}nav{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);gap:0}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:none;padding:.8em .7em;text-align:left;font-weight:600;border-bottom:3px solid transparent}button[aria-pressed=true]{color:var(--gold);border-color:currentColor;background:linear-gradient(0deg,#fcee0a0a,transparent)}
+button:hover{background:#151b29}small,output,em{font:13px Consolas,monospace;letter-spacing:.04em;color:var(--ice);text-transform:uppercase}em{margin-right:.8em}
+.meta{justify-content:space-between;margin:20px 0 12px;flex-wrap:wrap}.controls{gap:3px}.controls button{padding:.4em .65em;font-size:14px}
+section{align-items:start;gap:1.5vw}figure{margin:0;flex:1;min-width:0}figcaption{padding:.6em 0 .8em;color:#bccade}figcaption b{color:white;font-size:18px;margin-right:8px}
+figure div{display:grid;grid-template-columns:minmax(0,1fr) 26%;gap:8px;align-items:start}img{width:100%;display:block;outline:1px solid var(--line)}
+p{color:#cbdaee;margin:22px 0;max-width:78ch}footer{border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}input{flex:1;accent-color:var(--gold)}
+[hidden]{display:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+@media(max-width:950px){section{display:block}figure+figure{margin-top:12px}body{font-size:14px}em{display:block}nav button{padding:.8em .28em}.meta{gap:8px}.controls button{padding:.5em .3em}header{flex-wrap:wrap;gap:6px}figcaption b{font-size:16px}}
+@media(min-width:951px){nav{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:1fr}}
+@media(max-width:950px){nav{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:460px){nav{grid-template-columns:repeat(2,1fr)}}
+#timebar{padding-bottom:14px}#timeline{padding-bottom:12px}
+</style>
+<header><h1><span>501</span>Queen / Shot review</h1><a id="player" href="../../Flow/Screen-tests.html">Open Signature player ↗</a></header>
+<nav aria-label="Shot"></nav>
+<div class="meta"><small></small><div class="controls"><button id="matched">Original crop</button><button id="alternate">Second study</button></div></div>
+<section aria-label="Frame comparison">
+<figure><figcaption><b>V1</b><span id="baseline"></span></figcaption><div id="left"></div></figure>
+<figure><figcaption><b id="take"></b><span id="status"></span></figcaption><div id="right"></div></figure>
+</section>
+<p id="note"></p>
+<footer id="timeline"><output></output><input type="range" min="0" aria-label="Sample time" value="0"></footer>
+<footer><a id="raw" hidden>Watch take ↗</a><a id="frames" hidden>All 192 frames ↗</a><a id="prompt">Shot brief ↗</a><a href="../../Flow/Take-log.md">Decision log ↗</a><a id="transfer" href="../Plates/01-control/signature.jpg">Signature transfer ↗</a><a href="../Plates/01-control/v1-frames.jpg">V1 frame sheet ↗</a></footer>
+<script>
+const shots=/*SHOTS*/
+const by=id=>document.getElementById(id)
+let current=0, variant='matched'
+const range=document.querySelector('input')
+const notes=[
+  'Keep the original crop on both screens. The second study trims the desktop edges and moves the tower left on phone. The original keeps the pink panel centered above the rail.',
+  'Keep the original desktop lighting. The second phone study lifts the headlights clear of the name and reveals the doorway. It also switches off the reflections tied to the original crop.',
+  'Try the second study on both screens. It brings the road back into view on phone and leaves space between the desktop sign and the last stroke of the name.',
+  'Keep the original desktop crop for separation between the lettering and the tower. The second study brings the magenta facade closer to the center on phone.'
+]
+const takes={
+  '01A':'Keep V1. A holds the skyline steady, but the nearest taillights jump backward at the join. The first crop keeps the rail centered above the name.',
+  '01B':'B gives the train more weight. The traffic resets at the join. Trimming the final eight frames helps the nearest car, but the office windows still look softer than V1.',
+  '02':'Watch the pillar at 1.08 s and the yellow storefront at 1.50 s. The second phone study clears the headlights from the name. Keep V1’s street lighting for the reading view.',
+  '03':'Cut under the bridge at 5.42 s before the road opens into daylight. The darker second study raises the taxi on phone. The road already runs down the center of the generated shot.',
+  '04':'The landing pad reaches the center near 7 s and continues drifting. Compare the darker second crop on phone. This works best as a single pass.'
+}
+function draw(){
+  const shot=shots[current], index=Number(range.value)
+  document.querySelectorAll('nav button').forEach((button,i)=>button.setAttribute('aria-pressed',i===current))
+  for(const id of ['matched','alternate'])by(id).setAttribute('aria-pressed',id===variant)
+  by('timeline').hidden=!shot.video
+  document.querySelector('output').textContent='Frame '+(Math.round(shot.times[index]*24)+1)+' / '+shot.times[index].toFixed(3)+' s'
+  by('baseline').textContent=shot.stop
+  by('take').textContent=shot.name
+  by('status').textContent=shot.video?'Video sample':'Reference still'
+  document.querySelector('small').textContent=(Number(shot.key)<=2?'Loop study':'Transition study')+'   /   1440 × 900  +  390 × 844'
+  by('note').textContent=shot.video && takes[shot.id] || notes[Number(shot.key)-1]
+  by('prompt').href='../../Flow/Prompts/'+shot.file+'.txt'
+  by('raw').hidden=!shot.video
+  if(shot.video)by('raw').href='../../Flow/Takes/'+shot.id+'.mp4'
+  else by('raw').removeAttribute('href')
+  const dir='../Plates/'+shot.key+'-flow'+(shot.id.length>2?'-'+shot.id.at(-1):'')+'/'
+  by('frames').hidden=!shot.plates
+  if(shot.plates)by('frames').href=dir+'take-frames.jpg'
+  else by('frames').removeAttribute('href')
+  by('transfer').href=shot.plates?dir+'signature.jpg':'../Plates/01-control/signature.jpg'
+  if(shot.player)by('player').href='../../Flow/Play-takes.html'
+  for(const [id,kind] of [['left','v1'],['right',variant]]){
+    by(id).replaceChildren(...['desktop','phone'].map(view=>{
+      const a=document.createElement('a'), img=new Image()
+      img.src=a.href=[shot.id,view,kind,index].join('-')+'.jpg'
+      img.alt=(kind==='v1'?shot.stop+' V1':shot.name+' '+kind)+' · '+view
+      a.append(img)
+      return a
+    }))
+  }
+}
+shots.forEach((s,i)=>{
+  const b=document.createElement('button')
+  const order=document.createElement('em')
+  order.textContent=s.id
+  b.append(order,s.name)
+  b.onclick=()=>{
+    current=i;range.max=s.times.length-1
+    variant=s.video && Number(s.key)>=3?'alternate':'matched'
+    range.value=s.video?({'01':4,'02':2,'03':5,'04':6})[s.key]:0
+    draw()
+  }
+  document.querySelector('nav').append(b)
+})
+for(const id of ['matched','alternate'])by(id).onclick=()=>{variant=id;draw()}
+range.oninput=draw
+document.querySelector(shots.length===5?'nav button:last-child':'nav button').click()
+</script>
+</html>

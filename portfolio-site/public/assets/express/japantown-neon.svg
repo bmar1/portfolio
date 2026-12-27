@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="690 0 390 780">
+  <!-- Light from the left vertical tube and its reflection in the bonnet. -->
+  <defs>
+    <radialGradient id="rose">
+      <stop stop-color="#ff278c"/>
+      <stop offset=".37" stop-color="#fa0b50" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#e51149" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet">
+      <stop stop-color="#fb93ff"/>
+      <stop offset=".25" stop-color="#df3ffc" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#bd23fe" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stripe">
+      <stop stop-color="#bf0096" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#ff73eb"/>
+      <stop offset="1" stop-color="#ec31b1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="866" cy="143" rx="79" ry="240" fill="url(#rose)"/>
+  <ellipse cx="866" cy="144" rx="23" ry="142" fill="url(#rose)"/>
+  <path d="M864 64h9l-4 137-9 4zM865 47h8v9h-8z" fill="#ff6a94"/>
+  <ellipse cx="845" cy="246" rx="103" ry="116" fill="url(#rose)"/>
+  <ellipse cx="844" cy="349" rx="80" ry="119" fill="url(#violet)"/>
+  <path d="M834 207l29-1-3 98h-29z" fill="#ff93b5" opacity=".38"/>
+  <path d="M830 314h29l-2 82h-29z" fill="#bf50fe" opacity=".38"/>
+  <path d="M801 201l15 19-5 232-16-35z" fill="#e549d8" opacity=".19"/>
+
+  <ellipse cx="1008" cy="547" rx="67" ry="42" fill="url(#rose)" opacity=".54"/>
+  <ellipse cx="920" cy="631" rx="106" ry="38" fill="url(#rose)" opacity=".56"/>
+  <ellipse cx="743" cy="730" rx="52" ry="46" fill="url(#rose)" opacity=".65"/>
+  <ellipse cx="874" cy="753" rx="87" ry="13" fill="url(#violet)" opacity=".64"/>
+  <path d="M799 746l87 4 54 6-51 3zM828 745l42 1 27 3-52-1z" fill="url(#stripe)"/>
+</svg>

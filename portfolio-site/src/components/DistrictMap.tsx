@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { rng } from '../utils/rng'
 import { TramFront } from 'lucide-react'
+import DistrictLandmarks from './DistrictLandmarks'
 
 type Point = [number, number]
 
@@ -112,24 +113,24 @@ function drawCity(canvas: HTMLCanvasElement, hot: number) {
     const shape = new Path2D(outline)
     ctx.save()
     ctx.clip(shape)
-    ctx.fillStyle = lit ? '#391f28' : '#0c1e2b'
+    ctx.fillStyle = lit ? '#10285b' : '#0c1e2b'
     ctx.fill(shape)
     ctx.translate(380, 370)
     ctx.rotate((angle * Math.PI) / 180)
     for (let y = -570; y < 600; y += h) {
       for (let x = -565; x < 600; x += w) {
         ctx.globalAlpha = 0.38 + random() * 0.58
-        ctx.fillStyle = lit ? '#914038' : '#164058'
+        ctx.fillStyle = lit ? '#1757b7' : '#164058'
         ctx.fillRect(x + 3, y + 3, w - 5, h - 5)
-        ctx.strokeStyle = lit ? '#ee7656' : '#3481a0'
+        ctx.strokeStyle = lit ? '#4aafff' : '#3481a0'
         ctx.lineWidth = 0.7
         ctx.strokeRect(x + 3, y + 3, w - 5, h - 5)
-        ctx.fillStyle = lit ? '#ff9e60' : '#50b0c6'
+        ctx.fillStyle = lit ? '#76b8ff' : '#50b0c6'
         for (let j = 0; j < 3; j++) ctx.fillRect(x + 5 + (j * w) / 3.7, y + 6, 3 + random() * (w / 6), 2 + random() * (h / 2.7))
       }
     }
     ctx.restore()
-    line(shape, lit ? '#ff784d' : '#3087a4', 1.4)
+    line(shape, lit ? '#68deff' : '#3087a4', 1.4)
   })
 
   for (const d of ROADS) {
@@ -197,9 +198,10 @@ export default function DistrictMap({ active, stops, onSelect, still }: Props) {
   }, [active, still, near])
 
   return (
-    <div className="map">
+    <div id="districts" className="map" role="group" aria-label="Experience by district" tabIndex={-1}>
       <canvas ref={canvas} width={W * 2} height={H * 2} aria-hidden />
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
+        {near && <DistrictLandmarks key={active} parcel={PINS[active].parcel} still={still} />}
         <polyline points={poly(BUILT)} className="map__bed" />
         <polyline points={poly(BUILT)} className="map__line" />
         <polyline points={poly(PLANNED)} className="map__planned" />

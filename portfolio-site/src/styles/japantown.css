@@ -1,0 +1,85 @@
+/* The overlays occupy small regions of the original 1920 × 1080 plate.
+   Fit them to the photo's cover crop, including the 17% desktop offset.
+   The source image, its mask and the navigation are never animated. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (width: 1cqw) {
+    .nc:not([data-still]) .hero-x[data-awake]:not([data-arriving]) .skyline[data-city="Japantown"][data-lit] {
+      container-type: size;
+      isolation: isolate;
+      --unit: max(105cqw / 1920, 100cqh / 1080);
+      --origin-x: calc(17cqw + (105cqw - 1920 * var(--unit)) * .4);
+      --origin-y: calc((100cqh - 1080 * var(--unit)) * .5);
+
+      @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+        --unit: max(100cqw / 1920, 73cqh / 1080);
+        --origin-x: calc((100cqw - 1920 * var(--unit)) * .48);
+        --origin-y: calc((73cqh - 1080 * var(--unit)) * .5);
+      }
+
+      &::before, &::after, & picture::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        background: center / 100% 100% no-repeat;
+        mix-blend-mode: screen;
+      }
+      &::after {
+        left: calc(var(--origin-x) + 690 * var(--unit));
+        top: var(--origin-y);
+        width: calc(390 * var(--unit));
+        height: calc(780 * var(--unit));
+        background-image: url("/assets/express/japantown-neon.svg");
+        animation: japan-neon 8.8s ease-in-out infinite;
+      }
+      & picture::after {
+        left: calc(var(--origin-x) + 1020 * var(--unit));
+        top: calc(var(--origin-y) + 72 * var(--unit));
+        width: calc(498 * var(--unit));
+        height: calc(846 * var(--unit));
+        background-image: url("/assets/express/japantown-spill.svg");
+        animation: japan-spill 6.4s ease-in-out infinite;
+      }
+      /* Rain breaks the reflected strip into short, independently moving
+         highlights. On phones this part of the road falls behind the title. */
+      @media (width > 760px) and (aspect-ratio > 4/5) {
+        &::before {
+          z-index: 1;
+          left: calc(var(--origin-x) + 1056 * var(--unit));
+          top: calc(var(--origin-y) + 806 * var(--unit));
+          width: calc(292 * var(--unit));
+          height: calc(100 * var(--unit));
+          background:
+            radial-gradient(ellipse 11% 2% at 22% 14%, #bdceff, transparent),
+            radial-gradient(ellipse 18% 3% at 32% 34%, #97e3ff, transparent),
+            radial-gradient(ellipse 8% 2% at 22% 46%, #d8eaff, transparent),
+            radial-gradient(ellipse 15% 2% at 38% 59%, #d4ddff, transparent),
+            radial-gradient(ellipse 9% 2% at 77% 65%, #ffb3a6, transparent),
+            radial-gradient(ellipse 9% 3% at 44% 76%, #bbf0ff, transparent);
+          animation: japan-glint 2.9s ease-in-out infinite;
+        }
+      }
+    }
+  }
+}
+
+@keyframes japan-neon {
+  0%, 48%, 100% { opacity: .04; }
+  16% { opacity: .58; }
+  27%, 71% { opacity: .26; }
+  32% { opacity: .36; }
+  61% { opacity: .55; }
+  81% { opacity: .38; }
+}
+@keyframes japan-spill {
+  0%, 100% { opacity: .38; }
+  17%, 73% { opacity: .05; }
+  43% { opacity: .68; }
+  52%, 92% { opacity: .28; }
+  58% { opacity: .37; }
+}
+@keyframes japan-glint {
+  0%, 58%, 100% { opacity: .06; transform: translateY(-2%); }
+  26% { opacity: .68; transform: scaleX(.93); }
+  39% { opacity: .28; transform: translateY(2%); }
+  79% { opacity: .5; transform: translateY(1%) scaleX(1.04); }
+}
