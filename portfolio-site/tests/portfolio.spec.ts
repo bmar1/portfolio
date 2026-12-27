@@ -28,7 +28,7 @@ test('name, intro, and links are there without JavaScript', async ({ browser, ba
   await page.close()
 })
 
-test('high-density screens use the original skyline detail and a dedicated phone crop', async ({ browser, baseURL }) => {
+test('high-density screens use the 1080p city finish and a matching phone crop', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, deviceScaleFactor: 2, viewport: PHONE })
   await open(page)
   const skyline = page.locator('.skyline img')
@@ -36,9 +36,9 @@ test('high-density screens use the original skyline detail and a dedicated phone
     await img.decode()
     return [img.naturalWidth, img.naturalHeight]
   })
-  await expect.poll(dimensions).toEqual([1440, 1885])
+  await expect.poll(dimensions).toEqual([1320, 1080])
   await page.setViewportSize({ width: 1440, height: 900 })
-  await expect.poll(dimensions).toEqual([3840, 2160])
+  await expect.poll(dimensions).toEqual([1920, 1080])
   await page.close()
 })
 
@@ -365,7 +365,7 @@ test('off the clock shows every tile, photos included', async ({ page }) => {
 test('short touch screens show contact actions first and reveal the landlord on demand', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 375, height: 620 } })
   await open(page, '/#contact')
-  await expect(page.getByRole('link', { name: 'Download PDF' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('link', { name: 'Resume PDF' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'cat', exact: true }).tap()
   await expect(page.locator('.holo')).toBeInViewport({ ratio: 0.99 })
   await expect(page.getByRole('log')).toBeInViewport()

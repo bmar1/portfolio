@@ -76,7 +76,6 @@ export function NestExample() {
         <span className={job?.b === 'failed' ? 'failed' : ''}>Site B · {sourceText(job?.b)}</span>
         <span>API {returned ? 'ranks' : 'poll'}</span><span>{returned ? `Top ${returned}` : returned === 0 ? 'Empty' : 'Results'}</span>
       </div>
-      <p role="status">{status(job)}</p>
       <div className="choices">
         <button ref={next} onClick={() => {
           if (!job || returned === 0) start()
@@ -87,6 +86,7 @@ export function NestExample() {
         {!job && <button onClick={() => finish('failed', 'failed')}>Fail both</button>}
         {job && <button onClick={() => { setJob(null); next.current?.focus({ preventScroll: true }) }}><RotateCcw size={17} /> Reset example</button>}
       </div>
+      <p role="status">{status(job)}</p>
       <details>
         <summary>How it works</summary>
         RabbitMQ sends one collection task per site to workers on GKE. A results poll waits for every task

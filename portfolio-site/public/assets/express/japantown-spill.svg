@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1020 72 498 846">
+  <!-- The far lightbox, illuminated mist and broken streaks on wet asphalt. -->
+  <defs>
+    <radialGradient id="lilac">
+      <stop stop-color="#ed6dff"/>
+      <stop offset=".35" stop-color="#c333ff" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#bb50ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cool">
+      <stop stop-color="#9eeaff"/>
+      <stop offset=".39" stop-color="#76ceff" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#4f87ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wet">
+      <stop stop-color="#4994ff" stop-opacity="0"/>
+      <stop offset=".51" stop-color="#c2f6ff"/>
+      <stop offset="1" stop-color="#c590ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="1276" cy="253" rx="90" ry="169" fill="url(#lilac)"/>
+  <ellipse cx="1275" cy="301" rx="38" ry="70" fill="url(#lilac)"/>
+  <ellipse cx="1155" cy="469" rx="132" ry="47" fill="url(#lilac)" opacity=".71"/>
+  <path fill="#bd78ff" opacity=".48" d="M1262 253l29-1 2 84-29 2zM1097 451l104 4 2 28-106-1z"/>
+
+  <ellipse cx="1162" cy="611" rx="94" ry="32" fill="url(#cool)"/>
+  <ellipse cx="1163" cy="647" rx="122" ry="113" fill="url(#cool)" opacity=".52"/>
+  <ellipse cx="1104" cy="704" rx="83" ry="85" fill="url(#cool)" opacity=".4"/>
+  <ellipse cx="1153" cy="839" rx="119" ry="63" fill="url(#cool)" opacity=".48"/>
+  <path fill="url(#wet)" d="M1062 805l103 3 37 1-97 1zM1082 818h47l64 5-79-2zM1059 828l120 1 46 4-82-2-59 1zM1091 840l26-2 99 3-81 2zM1101 852l91 1-12 3-63-1zM1120 862l47-2 72 5-73-1zM1088 883l84-1 41 3-75 1z"/>
+  <path d="M1248 793l43 14-7 7-41-14z" fill="#9efbff" opacity=".5"/>
+  <ellipse cx="1282" cy="808" rx="54" ry="9" transform="rotate(17 1282 808)" fill="url(#cool)"/>
+  <ellipse cx="1411" cy="847" rx="85" ry="13" transform="rotate(16 1411 847)" fill="url(#lilac)"/>
+</svg>

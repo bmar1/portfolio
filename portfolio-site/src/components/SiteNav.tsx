@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, Menu, X } from 'lucide-react'
-import { CONTACT, PROFILE } from '../content/profile'
+import { Activity, ArrowUpRight, Menu, X } from 'lucide-react'
+import { PROFILE } from '../content/profile'
 
 const LINKS = [
   { id: 'experience', label: 'Experience' },
@@ -63,10 +63,13 @@ export default function SiteNav({ still, onToggle }: { still: boolean; onToggle?
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
       <div className="site-nav__inner">
         <a className="site-nav__me" href="#hero">
-          <img src={PROFILE.photo} alt="" width={40} height={40} />
+          <svg aria-hidden viewBox="0 0 46 38" width="37" height="32">
+            <path transform="translate(4) skewX(-10)" fill="currentColor" fillRule="evenodd"
+              d="M14 2H34L40 8V25L36 30H34L40 36H33L29 32H16L12 36H5L11 30H8L5 26V10ZM13 9 10 13V19H35V11L33 9ZM11 23V26H17L15 23ZM28 26H34V23H30ZM18 5V7H29V5Z" />
+          </svg>
           <span>{PROFILE.name}</span>
         </a>
-        <span className="availability">{CONTACT.availability.text}</span>
+        <span className="site-nav__role">Backend developer · Toronto</span>
         <button
           ref={button}
           type="button"
@@ -92,7 +95,7 @@ export default function SiteNav({ still, onToggle }: { still: boolean; onToggle?
             ))}
             <li className="site-nav__resume">
               <a href="/assets/Bilal_Umar_Resume_SWE.pdf" target="_blank" rel="noopener"
-                onClick={() => setOpen(false)}>Resume (PDF)</a>
+                onClick={() => setOpen(false)}>Resume <ArrowUpRight size={18} aria-hidden /></a>
             </li>
           </ul>
         </nav>

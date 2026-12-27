@@ -1,0 +1,165 @@
+/* The handset and the dialogue share a single signal. The transcript,
+   subject controls and command line remain ordinary HTML. */
+.nc .call {
+  --pink: #ff609b;
+  --ice: #77f7ff;
+  --housing: #070f1cf5;
+  --rail: repeating-linear-gradient(112deg, currentColor 0 3px, transparent 3px 6px);
+
+  & .holo {
+    background: var(--housing);
+    filter: drop-shadow(0 12px 20px #01071594);
+  }
+  & .holo__bar {
+    justify-content: flex-start;
+    color: var(--pink);
+    background: linear-gradient(90deg, #351830, #170c21);
+    border-top: 4px solid;
+    padding: .75rem 1.1rem;
+    clip-path: none;
+  }
+  & .holo__bar::after {
+    margin: 0;
+    width: 2.25rem;
+    background: var(--rail);
+  }
+  & .holo__route {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin-left: auto;
+    font-size: .87rem;
+    color: var(--ice);
+  }
+  & .holo__screen {
+    border: 0;
+    background:
+      linear-gradient(transparent 50%, #03102460 50%) 0 0 / 100% 4px,
+      linear-gradient(145deg, #092b3b, #041321 52%, #20112b);
+  }
+  & .holo__figure {
+    background: linear-gradient(117deg, #4af3ff, #2487bf 55%, #fa4b93 98%);
+  }
+  & .holo__figure img { mix-blend-mode: luminosity; filter: brightness(1.65) contrast(1.1); }
+  & .holo__figure::before {
+    background:
+      repeating-linear-gradient(0deg, #09062d52 0 1px, transparent 2px 4px),
+      linear-gradient(to top, #010918fa, transparent 28%),
+      linear-gradient(90deg, #0410268a, transparent 30% 65%, #1d082d68);
+  }
+  & .holo__marks {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    stroke-width: 2;
+    stroke: var(--ice);
+    opacity: .85;
+  }
+  & .holo__wave { bottom: 4%; width: 88%; left: 6%; height: 8%; }
+  & .holo__lower {
+    background: #090c1d;
+    border: 0;
+    color: var(--ice);
+  }
+  & .holo__lower strong { letter-spacing: .015em; font-family: var(--display); }
+  & .holo__lower button { display: flex; align-items: center; gap: .55rem; }
+  & .call__reply {
+    font: 550 clamp(1.1rem, 1.65vw, 1.6rem)/1.3 var(--text);
+    color: white;
+    margin-bottom: 1.25rem;
+  }
+  & .call__reply b { color: var(--pink); font-weight: 700; }
+  & .call__reply b::after { content: " /"; padding-right: .2em; }
+  & h2 { margin-bottom: .8rem; }
+
+  & .term__topics legend {
+    width: 100%;
+    color: var(--ice);
+    font: 700 .86rem/1.35 var(--display);
+    letter-spacing: .085em;
+    text-transform: uppercase;
+  }
+  & .term__topics button {
+    background: linear-gradient(90deg, #103146e8, #132435bf 75%, #1123398a);
+    border-left: none;
+    color: var(--ice);
+    gap: 1rem;
+    padding: .5rem 1rem;
+  }
+  & .term__topics button svg { opacity: .65; }
+  & .term__topics button[aria-pressed=true] {
+    background: linear-gradient(90deg, var(--yellow) 7px, #524716de 7px, #302316d9);
+    color: var(--yellow);
+  }
+  & .term__topics button[aria-pressed=true]::after {
+    content: "";
+    margin-left: auto;
+    width: 24px;
+    height: 10px;
+    flex: none;
+    background: var(--rail);
+  }
+  & .term__prompt {
+    background: linear-gradient(90deg,#091828, #030913);
+    border: 1px solid #31556a;
+    padding-left: 1rem;
+    color: var(--ice);
+  }
+  & .term__prompt button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    min-height: 48px;
+  }
+  & .term__prompt button:disabled { color: #86a4b3; cursor: default; }
+  & .term__prompt button:enabled:hover { color: var(--yellow); }
+  & .term__prompt:focus-within { border-color: var(--yellow); }
+  & .term__try { padding-left: .3rem; }
+  & .term__try button { text-decoration: underline; text-decoration-color: #4d879e; text-underline-offset: .22em; }
+  & .term__email a:hover { text-decoration: underline; text-underline-offset: .2em; }
+}
+
+@media (min-width: 61.01em) {
+  .nc .call {
+    & .holo {
+      width: min(91%, 460px);
+      --notch: 0 0,36% 0,calc(36% + 9px) 9px,72% 9px,calc(72% + 9px) 0,100% 0;
+      padding: 5px;
+      clip-path: polygon(var(--notch),100% calc(100% - 22px),calc(100% - 22px) 100%,23px 100%,0 calc(100% - 23px));
+      background: linear-gradient(165deg, var(--pink) 26%, #902e6c 40%, #693264 65%, #45d4ef);
+    }
+    & .holo__bar { padding-block: 1rem .65rem; border-top: none; clip-path: polygon(var(--notch),100% 100%,0 100%); }
+    & .holo__lower { padding: .5rem 1.6rem .65rem; clip-path: polygon(0 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,20px 100%,0 calc(100% - 20px)); }
+    & .holo__lower button::before { content: ""; width: .45em; height: .45em; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg); }
+  }
+}
+
+@media (max-width: 61em) {
+  .nc .call {
+    & .holo__route { display: none; }
+    & .holo__bar { background: var(--pink); color: #100616; padding: .45rem; border: none; justify-content: center; }
+    & .holo__lower { border-bottom: 2px solid var(--pink); }
+    & .call__reply { font-size: 1rem; min-height: 3.9em; margin-bottom: 0; }
+    & .call__reply b { display: block; }
+    & .call__reply b::after { content: none; }
+    & .term__topics button { padding-inline: .75rem; gap: .45rem; }
+  }
+}
+@media (max-width: 30em) {
+  .nc .call {
+    & .term__try { padding-left: 0; gap: 0; justify-content: space-between; }
+    & .term__topics button[aria-pressed=true]::after { width: 15px; }
+    & .term__topics legend { font-size: .8rem; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nc:not([data-still]) .call .holo[data-acquire] {
+    & .holo__wave { animation: receiver-wave .45s var(--settle); }
+    & .holo__marks { animation: receiver-focus .38s var(--settle); }
+  }
+}
+@keyframes receiver-wave { from { transform: scaleY(.07); } }
+@keyframes receiver-focus { from { transform: scale(1.12); opacity: 0; } }

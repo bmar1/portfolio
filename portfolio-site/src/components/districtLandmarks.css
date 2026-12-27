@@ -1,0 +1,27 @@
+@media (prefers-reduced-motion: no-preference) {
+  .district-landmarks {
+    animation: district-rise 240ms cubic-bezier(.19, 1, .22, 1);
+  }
+}
+
+@keyframes district-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Below this width the label moves above its pin. Keep the gate south of it. */
+@media (max-width: 475px) {
+  .district-westbrook { transform: translate(6px, 154px); }
+}
+
+/* At small map sizes labels keep their full text size. Lower the relief,
+   preserving the station and ring positions underneath. */
+@media (max-width: 700px), (961px <= width <= 1199px) {
+  .district-towers { transform-origin: 354px 304px; transform: scaleY(.85); }
+  .district-heywood { transform-origin: 363px 522px; transform: translateY(18px) scaleY(.83); }
+}
+
+@media (max-width: 380px), (961px <= width <= 1040px) {
+  .district-towers { transform: scaleY(.68); }
+  .district-heywood { transform: translateY(33px) scaleY(.69); }
+}

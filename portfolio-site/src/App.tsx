@@ -10,6 +10,8 @@ import type { ProjectId } from './content/journey'
 import { useMotionSetting } from './utils/useMotionSetting'
 import { useInitialHash } from './utils/useHash'
 import './styles/express.css'
+import './styles/plaza.css'
+import './styles/japantown.css'
 
 export default function App() {
   useInitialHash()

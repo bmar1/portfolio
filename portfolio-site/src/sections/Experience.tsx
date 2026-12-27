@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ArrowDown, ChevronDown } from 'lucide-react'
+import { ArrowDown, ChevronDown, TramFront } from 'lucide-react'
 import DistrictMap from '../components/DistrictMap'
 import SignalText from '../components/SignalText'
 import { MIGRATION, ROLES } from '../content/experience'
@@ -21,9 +21,22 @@ export default function Experience({ still, city }: { still: boolean; city: City
     requestAnimationFrame(() => {
       const title = document.querySelector<HTMLElement>(`#${id} button`)
       if (!title) return
+      if (fromMap && matchMedia('(max-width: 960px)').matches) {
+        title.focus({ preventScroll: true })
+        title.scrollIntoView({ block: 'start' })
+        return
+      }
+      // Keep the open role and its district together on shorter laptop screens.
+      // Jumping the title to the very top can put the train behind the header.
+      const ceiling = (document.querySelector('header')?.getBoundingClientRect().bottom ?? 72) + 12
+      const pin = fromMap ? document.querySelector('.map .pin[aria-pressed=true]') : null
+      const label = pin?.getBoundingClientRect()
       const box = title.getBoundingClientRect()
-      if (fromMap && matchMedia('(max-width: 960px)').matches) title.focus({ preventScroll: true })
-      if (box.top < 86 || box.bottom + 110 > innerHeight) title.scrollIntoView({ block: 'start' })
+      const top = Math.min(box.top, label?.top ?? box.top)
+      const story = title.closest('article')!.getBoundingClientRect()
+      const bottom = Math.max(story.bottom, label?.bottom ?? 0)
+      const offset = Math.min(top - ceiling, Math.max(0, bottom - innerHeight + 20))
+      if (offset) window.scrollBy({ top: offset, behavior: 'instant' })
     })
   }
 
@@ -31,8 +44,16 @@ export default function Experience({ still, city }: { still: boolean; city: City
     <section id="experience" className="work" aria-labelledby="experience-heading">
       <div className="wrap">
         <div className="work__list">
-          <h2 id="experience-heading"><SignalText>Experience</SignalText></h2>
+          <div className="stop-heading">
+            <h2 id="experience-heading"><SignalText>Experience</SignalText></h2>
+            <p className="stop-location">
+              <TramFront size={18} aria-hidden />
+              <span className="sr-only">Selected district </span>
+              {JOBS.find((job) => job.id === active)?.district}
+            </p>
+          </div>
           <p id="about">Computer Programming &amp; Analysis at Seneca Polytechnic · Graduating August 2027</p>
+          <a className="map-link" href="#districts">View district map <ArrowDown size={17} aria-hidden /></a>
           {JOBS.map((job) => {
             const open = active === job.id
             const ops = job.id === 'ops'

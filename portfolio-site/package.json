@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:release": "tsc -b && tsx scripts/build-release.ts",
     "lint": "eslint .",
     "preview": "vite preview",
+    "preview:release": "vite preview --outDir dist-release",
     "check": "node src/utils/commands.check.ts",
     "shoot": "tsx scripts/shoot.ts",
     "test": "playwright test"

@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronRight, Copy, CornerDownLeft, Download, Mail } from 'lucide-react'
 import {
   GITHUB_PROFILE_URL,
   GITHUB_USERNAME,
@@ -10,7 +10,7 @@ import { CONTACT } from '../content/profile'
 import { jumpTo, parseCommand, resolveSector } from '../utils/commands'
 
 const RESUME = '/assets/Bilal_Umar_Resume_SWE.pdf'
-const SUGGESTED = ['help', 'email', 'resume', 'cat']
+const SUGGESTED = ['help', 'email', 'resume', '501', 'cat']
 
 const PLACES: Record<string, string> = { community: 'leadership', stack: 'projects', skills: 'projects' }
 
@@ -20,22 +20,21 @@ interface Entry {
   reply: ReactNode
 }
 
-const mail = <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-
 /** What to print, and anything the command should also do. */
-function run(raw: string, onCat: () => void): { reply: ReactNode; act?: () => void } {
+function run(raw: string, onCat: () => void, compose: string): { reply: ReactNode; act?: () => void } {
   const { name, args } = parseCommand(raw)
   const open = (url: string) => () => window.open(url, '_blank', 'noopener')
+  const mail = <a href={compose}>{CONTACT.email}</a>
 
   switch (name) {
     case 'help':
     case 'ls':
       return {
-        reply: 'email, linkedin, github, resume, whoami, cat, clear. Section names work too, like "projects".',
+        reply: 'email, linkedin, github, resume, whoami, 501, cat, clear. Section names work too, like "projects".',
       }
     case 'email':
     case 'mail':
-      return { reply: <>Opening a message to {mail}</>, act: () => window.location.assign(`mailto:${CONTACT.email}`) }
+      return { reply: <>Opening a message to {mail}</>, act: () => window.location.assign(compose) }
     case 'linkedin':
       return { reply: `Opening in/${LINKEDIN_USERNAME}`, act: open(LINKEDIN_PROFILE_URL) }
     case 'github':
@@ -63,7 +62,16 @@ function run(raw: string, onCat: () => void): { reply: ReactNode; act?: () => vo
   return { reply: `${name}: command not found. Try "help".` }
 }
 
-export default function Terminal({ onCat }: { onCat: () => void }) {
+interface Props {
+  onCat: () => void
+  subjects: string[]
+  choice: number
+  onChoice: (choice: number) => void
+}
+
+export default function Terminal({ onCat, subjects, choice, onChoice }: Props) {
+  const compose = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subjects[choice])}`
+
   const [log, setLog] = useState<Entry[]>([])
   const [value, setValue] = useState('')
   const [copied, setCopied] = useState<'yes' | 'blocked' | null>(null)
@@ -81,7 +89,7 @@ export default function Terminal({ onCat }: { onCat: () => void }) {
       setLog([])
       return
     }
-    const { reply, act } = run(command, onCat)
+    const { reply, act } = run(command, onCat, compose)
     // Only the last few stay, so the terminal never pushes the page around.
     const entry = { id: next.current++, command, reply }
     setLog((entries) => [...entries, entry].slice(-3))
@@ -98,6 +106,9 @@ export default function Terminal({ onCat }: { onCat: () => void }) {
       await navigator.clipboard.writeText(CONTACT.email)
       setCopied('yes')
     } catch {
+      const selection = window.getSelection()
+      const address = document.getElementById('call-address')
+      if (address && selection) selection.selectAllChildren(address)
       setCopied('blocked')
     }
     window.setTimeout(() => setCopied(null), 2500)
@@ -105,40 +116,38 @@ export default function Terminal({ onCat }: { onCat: () => void }) {
 
   return (
     <div className="term">
-      <p className="term__line" aria-hidden>
-        <b>$</b> contact bilal
-      </p>
-      <p className="term__line">{CONTACT.availability.text}</p>
-      <ul className="term__links">
-        <li className="term__email">
-          <span>email</span>
-          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-          <button type="button" onClick={copy}>
-            {copied === 'yes' ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
-            <span aria-live="polite">
-              {copied === 'yes' ? 'Copied' : copied === 'blocked' ? 'Select it instead' : 'Copy'}
-            </span>
+      <fieldset className="term__topics">
+        <legend>Choose a subject, then email me</legend>
+        {subjects.map((subject, index) => (
+          <button type="button" key={index} aria-pressed={index === choice} onClick={() => onChoice(index)}>
+            <ChevronRight size={20} aria-hidden />
+            {subject}
           </button>
-        </li>
-        <li>
-          <span>linkedin</span>
-          <a href={LINKEDIN_PROFILE_URL} target="_blank" rel="noopener noreferrer">
-            in/{LINKEDIN_USERNAME}
-          </a>
-        </li>
-        <li>
-          <span>github</span>
-          <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
-            @{GITHUB_USERNAME}
-          </a>
-        </li>
-        <li>
-          <span>resume</span>
-          <a href={RESUME} download="Bilal_Umar_SWE_Resume.pdf">
-            Download PDF
-          </a>
-        </li>
-      </ul>
+        ))}
+      </fieldset>
+      <div className="term__email">
+        <a href={compose} id="call-address">
+          <Mail size={21} aria-hidden />
+          {CONTACT.email}
+        </a>
+        <button type="button" onClick={copy}>
+          {copied === 'yes' ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
+          <span aria-live="polite">
+            {copied === 'yes' ? 'Copied' : copied === 'blocked' ? 'Selected' : 'Copy'}
+          </span>
+        </button>
+      </div>
+      <div className="term__links">
+        <a href={LINKEDIN_PROFILE_URL} target="_blank" rel="noopener noreferrer">
+          LinkedIn <ArrowUpRight size={17} aria-hidden />
+        </a>
+        <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">
+          GitHub <ArrowUpRight size={17} aria-hidden />
+        </a>
+        <a href={RESUME} download="Bilal_Umar_SWE_Resume.pdf">
+          Resume PDF <Download size={17} aria-hidden />
+        </a>
+      </div>
 
       <div className="term__log" role="log" aria-label="Terminal output">
         {log.map((e) => (
@@ -171,15 +180,18 @@ export default function Terminal({ onCat }: { onCat: () => void }) {
             e.preventDefault()
             recall(e.key === 'ArrowUp' ? -1 : 1)
           }}
-          placeholder="type something, it works"
+          placeholder="Type a command"
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="go"
         />
+        <button type="submit" aria-label="Run command" disabled={!value.trim()}>
+          <CornerDownLeft size={18} aria-hidden />
+        </button>
       </form>
       <p className="term__try">
-        or tap one:
+        Try
         {SUGGESTED.map((s) => (
           <button key={s} type="button" onClick={() => submit(s)}>
             {s}
