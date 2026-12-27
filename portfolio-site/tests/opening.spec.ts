@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 
-const film = /\/assets\/express\/ride(?:-tall)?(?:-glass)?\.mp4(?:\?.*)?$/
+const film = /\/assets\/express\/ride(?:-tall(?:-4k)?)?(?:-glass)?\.mp4(?:\?.*)?$/
 const intro = '#hero .plaza'
 
 function watchFilm(page: Page) {
@@ -109,7 +109,7 @@ for (const reason of ['deep link', 'reduced motion', 'data saver']) {
     }
     const requests = watchFilm(page)
     page.on('request', request => {
-      if (request.url().endsWith('/window.mp4')) requests.push(request.url())
+      if (/\/window(-portrait)?\.mp4$/.test(request.url())) requests.push(request.url())
     })
     await page.goto(reason === 'deep link' ? '/#experience' : '/')
     await expect(page.locator(reason === 'deep link' ? '#experience' : '#hero')).toBeInViewport()
@@ -138,14 +138,38 @@ test('phone users can jump to the 501 map and select a district', async ({ page 
   await expect(job).toBeFocused()
 })
 
-test('the holocall topic changes the email subject without sending anything', async ({ page }) => {
+test('a dense portrait display receives the vertical 4K Signature cut', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const train = page.locator('#hero .plaza video')
+  await expect(train).toHaveJSProperty('videoHeight', 3840)
+  await expect(train).toHaveJSProperty('videoWidth', 2160)
+  await expect(train).toHaveJSProperty('duration', 2.625)
+  await page.close()
+})
+
+test('desktop Signature uses the 4K train and 4K hero at the approved cadence', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  const train = page.locator('#hero .plaza video')
+  await expect(train).toHaveJSProperty('videoWidth', 3840)
+  await expect(train).toHaveJSProperty('videoHeight', 2160)
+  await expect(train).toHaveJSProperty('duration', 2.625)
+  const banner = page.locator('#hero .window-view')
+  await expect(banner).toHaveJSProperty('videoWidth', 3840, { timeout: 10000 })
+  await expect(banner).toHaveJSProperty('videoHeight', 2160)
+  await expect(banner).toHaveJSProperty('duration', 8)
+  await expect(banner).toHaveJSProperty('paused', false)
+})
+
+test('contact offers direct links with no dialogue or terminal', async ({ page }) => {
   await page.goto('/#contact')
-  const topic = page.getByRole('button', { name: 'Just saying hi.' })
-  await topic.click()
-  await expect(topic).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('#call-address')).toHaveAttribute('href', /subject=Just%20saying%20hi\.$/)
-  await page.getByRole('button', { name: 'Read as text' }).click()
-  await expect(page.locator('#call-portrait')).toContainText('I build backends in Toronto')
+  const card = page.locator('#contact .call__copy')
+  await expect(card.locator('#call-address')).toHaveAttribute('href', 'mailto:bilalu4540@gmail.com')
+  await expect(card.locator('a')).toHaveCount(4)
+  await expect(card.getByRole('button')).toHaveCount(1)
+  await expect(page.locator('#contact input, #contact textarea, .call__reply')).toHaveCount(0)
+  await expect(page.locator('#contact .holo')).toBeVisible()
 })
 
 test('the glass reveal stays in place and pauses the silent city offscreen', async ({ page }) => {

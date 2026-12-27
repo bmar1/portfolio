@@ -103,3 +103,46 @@ Values are mean absolute differences in luma on a 0–255 scale after resizing e
 Playwright sampled all 192 source frames per take and captured nine moments in both layouts. The mean absolute change in luma across the loop join was 1.118 for A and 1.062 for B, versus 0.367 for V1. The close-up of the lanes confirms the backward jump in both takes. V1 keeps the cars moving forward and preserves the title’s contrast.
 
 See [the local review workflow](Flow-review.md) for the comparison scripts and evidence.
+
+## 26 December 2026 · Signature and the live portfolio
+
+**Keep the train, lock the view to City Center and put personal life first in Off the Clock.** These decisions supersede the earlier three-stop hero and contact dialogue. The experimental branch is `feature/501-signature-sharp`. The V1 snapshot is still at `f8449b2`.
+
+### Signature
+
+The first local pass sharpened the 720p footage and rebuilt the skyline at 1440p. The buildings and carriage edges still looked soft beside the live lettering. The selected pass uses [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) on the existing source frames, then blends back 18% of the recording before applying the V1 grade and artwork. The banner starts from the uncompressed opening view. The compositor renders the existing glass, windows, viaduct, distant train and traffic at 3840 × 2160. A lighter rain layer keeps the window detail visible. Super-resolution estimates missing detail, especially on distant signs.
+
+| Element | Selected version | Reason |
+| --- | --- | --- |
+| Train | 3840 × 2160 landscape, 2160 × 3840 on tall displays over 1920 physical pixels high, 1080 × 1920 on smaller portrait screens | Preserve all 63 frames at 24 fps and the original framing. The ride lasts 2.625 s, followed by the 625 ms title transfer. |
+| Banner | Eight seconds, 192 frames at 24 fps. 4K landscape and a matched 1760 × 1440 phone crop | The 45% crop keeps the sign above the name. Matching stills support reduced motion and data saver. |
+| Identity | “Software engineer in Toronto.” with the full-size wordmark available on dense phones | One role across the navigation, page title and fallback. Removing the city selector leaves more of the road visible. Replay stays available. |
+
+Chromium comparisons at 1920 × 1080 and 2560 × 1440 show cleaner carriage lights, tower edges and pink screen. The desktop loop's last-to-first mean luma difference is 0.201 on the same 224 × 126 measurement as V1 (0.367). All 192 timestamps align. Both desktop movies are about 8.5 MB each. Some cold headless runs dropped intro frames. The video files retain every frame, and the measured handoff stayed close to 625 ms.
+
+### Section decisions
+
+- **Experience and Projects** retain the map, Night City billboards and both simulations. Only the previous contact shortcut needed the last project selection.
+- **Community** keeps the AWS and GDG numbers. The workshop is a rooftop billboard with six photographed moments and a 501 train marking progress. Opening on Lab made the story feel halfway through. It now begins at Room, plays once when the billboard enters view, and pauses offscreen. Manual controls, both perspectives and reduced motion remain available.
+- **Off the Clock** replaced six equal tiles. A cat portrait with two small images felt too sparse, and leading with the engineering page hid the personal side. Home, Community, Gym, Trails and Games now lead. [@bilalu.exe](https://www.instagram.com/bilalu.exe/) and three local, silent reels follow. Video files load on request only.
+- **Contact** keeps the holocall portrait, plain email address, Copy, LinkedIn, GitHub and résumé. Removing the dialogue, subject prompts and terminal cuts the number of choices before emailing.
+
+The review is local. These changes used no further Flow credits and no new footage generation.
+
+### Rebuilding the Signature media
+
+Run the media recipe from the experimental worktree’s `portfolio-site` directory with the supplied `Film/Edit` kit, Python 3.12, its pinned dependencies, FFmpeg, OpenGL and the [portable Real-ESRGAN Vulkan runtime](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0). The runtime directory must contain the executable and its models. This step is optional for site development because the rendered media is checked in.
+
+```powershell
+$kit = Join-Path $HOME 'Downloads\501-Local'
+$review = Join-Path $kit 'Review\Signature'
+& "$review\.venv\Scripts\python.exe" scripts/render-signature.py "$kit\Film\Edit" "$review\New-render" "$review\UHD\runtime"
+```
+
+Use a fresh output directory for each run. Inspect the train, portrait versions, skyline and matching posters before swapping the media. The separate Glass experiment retains its original files. The previous Flow comparisons use the multi-stop site at `78221a4` and its original assets.
+
+### Playback checks
+
+The player now waits for the first video frame and page fonts to be ready, with a 200 ms fallback. The encoded train is unchanged. The final GPU-enabled Chromium check reported 12 dropped presentation frames on the first 1920 × 1080 run, then zero at 2560 × 1440 and zero on an emulated 390 × 844 phone at 3×. All three reached the end at 2.625 s. The first paint after the title transfer followed 631–632 ms later. Actual playback depends on decoding and device load.
+
+The workshop progressed from Room through Welcome, Mic, Lab, Kahoot and Everyone on both desktop and phone. Assigning distinct keys to the organizer annotation and progress bar fixed a stale overlay when switching perspectives. The map, billboards, project examples and contact links were checked with Playwright. Nothing has been pushed or deployed.

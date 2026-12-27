@@ -1,16 +1,14 @@
 import { expect, test } from '@playwright/test'
 
-test('the phone stop label belongs to Toronto all the way to its right edge', async ({ page }) => {
+test('small phones keep Replay reachable without a city selector', async ({ page }) => {
   await page.goto('/#hero')
   await page.evaluate(() => document.fonts.ready)
-  const stop = page.getByRole('button', { name: 'Show Toronto' })
+  const replay = page.getByRole('button', { name: 'Replay intro' })
+  await expect(page.getByRole('group', { name: 'City view' })).toHaveCount(0)
   for (const width of [320, 337, 350, 360, 375, 390, 412]) {
     await page.setViewportSize({ width, height: 800 })
-    expect(await stop.evaluate(button => {
-      const b = button.getBoundingClientRect()
-      const replay = document.querySelector('.intro-replay')!.getBoundingClientRect()
-      return replay.left >= b.right && document.elementFromPoint(b.right - 2, b.y + b.height / 2)?.closest('button') === button
-    }), 'Hit area at ' + width + 'px').toBe(true)
+    await expect(replay).toBeInViewport()
+    await replay.click({ trial: true })
   }
 })
 
@@ -33,24 +31,20 @@ test('the small laptop menu, selected job and district stay clear of the header'
   }
 })
 
-test('arrow keys change stops and Replay returns to the City Center opening', async ({ page }) => {
+test('arrow keys leave City Center in place and the train can replay', async ({ page }) => {
   await page.goto('/#hero')
-  const japan = page.getByRole('button', { name: 'Show Japantown' })
-  await page.getByRole('button', { name: 'Show City Center' }).press('ArrowRight')
-  await expect(japan).toBeFocused()
-  await expect(japan).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.skyline[data-city=Japantown]')).toHaveAttribute('data-lit')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.skyline')).toHaveAttribute('data-city', 'City Center')
   await page.getByRole('button', { name: 'Replay intro' }).click()
-  await expect(page.getByRole('button', { name: 'Show City Center' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.plaza video')).toBeAttached()
   await page.keyboard.press('Escape')
   await expect(page.locator('.plaza')).toHaveCount(0)
   await expect(page.locator('.skyline')).toHaveAttribute('data-city', 'City Center')
 })
 
-test('data saver suppresses the optional street lights and rain', async ({ page }) => {
+test('data saver suppresses the City Center motion and rain', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))
   await page.goto('/')
-  await page.getByRole('button', { name: 'Show Japantown' }).click()
-  await expect(page.locator('.skyline[data-city=Japantown]')).toHaveCount(1)
-  await expect(page.locator('.weather, .skyline[data-lit]')).toHaveCount(0)
+  await expect(page.locator('.skyline img')).toHaveAttribute('src', '/assets/express/window.webp')
+  await expect(page.locator('.weather, .window-view[src], .plaza')).toHaveCount(0)
 })
