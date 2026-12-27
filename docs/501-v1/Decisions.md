@@ -63,3 +63,43 @@ The Contact captures show the hiring topic. Bilal’s dialogue is draft portfoli
 | Collapse the full header earlier and scroll only enough to expose a job beside its pin. | Hide the motion control or move every selected job to the very top. | At 1024 px, the name and first link previously ran together and the header could cover Heywood. |
 | Ship the portfolio by itself in the release build. | Include every older demo, video, test layout and image in the deployment. | The normal build remains available to test the lab. The smaller release contains the actual site, résumé and all active assets. |
 | Treat the two fixed views as loops. Treat the car and air vehicle as short transitions. | Loop a driving shot backward or require visitors to sit through all four. | The carriage stays the default. Driving and flying need a place to cut before returning to a reading view. Their reference briefs are optional and have no effect on the live site. |
+
+## 26 December 2026 · Local camera studies
+
+Keep Signature. The wide and portrait films match V1, including the 63 frames at 24 fps and the live 625 ms title transfer. The yellow wordmark stays in the site. No new footage has been selected.
+
+| Shot | Preferred framing for the next test | Alternative reviewed and reason |
+| --- | --- | --- |
+| City Center | Keep the V1 crop at both sizes. | A 5.5% desktop enlargement loses context. Changing the phone position from 45% to 48% moves the pink panel left of center. Keep the distant train on the viaduct above the lettering. |
+| Japantown | Keep the desktop framing and test a 55% image height on phone with a soft lower edge. | At the original 73%, the headlights fall behind the name. The shorter crop lifts them about 32 px above it at 390 × 844. The alternative disables the original light overlays because they follow the original image coordinates. Realign them if keeping a still. Check the door light on its own if using film. |
+| Driving | For the supplied alley, offset the desktop scene 5% from the left and use an 88% horizontal phone crop. Use this as a transition. | The standard phone crop loses the end of the road. A flush desktop view puts a pink sign against the last yellow stroke. The 5% offset clears it. A centered road in the generated footage would need a fresh crop check. Look for a clean girder cut near 7.6 s. |
+| Aerial | Keep the desktop crop and try 56% horizontal position on phone. End on a level hold. | Moving the desktop view left brings the white chevron too close to the name. On phone the adjusted view centers the magenta tower. Check the air vehicle crossing at 4 s and the final two seconds for drift. |
+
+These decisions come from the supplied reference stills in the release layout and a second visual review. Playwright captured 1440 × 900 and emulated 390 × 844 views. The drive and descent use the City Center window as a framing test. They are not new stops. Japantown uses its actual stop and lighting.
+
+### Motion controls
+
+Playwright decoded every frame of the eight-second V1 loop and the supplied eight-second source film. The source comparison used a silent stream copy. The original stayed intact. The title was sampled at 0, 312 and 625 ms of its transfer. The tester wrapped the loop and stopped a separate travel-mode control on the final frame.
+
+| Clip | Frames | Median adjacent change | Largest adjacent change | Last to first |
+| --- | ---: | ---: | ---: | ---: |
+| V1 window | 192 | 0.247 | 0.399 | 0.367 |
+| Original train source | 192 | 4.897 | 21.097 | 29.938 |
+
+Values are mean absolute differences in luma on a 0–255 scale after resizing each video frame to 224 × 126, before site overlays. V1's join is within its ordinary range of motion. The source jumps from a dark wall to the open skyline. Keep the moving foreground in the arrival only. These numbers measure brightness change, not detail or traffic direction.
+
+### Five completed takes · Director’s choices
+
+**Keep V1 and the approved Signature intro unchanged.** Bilal shelved further Flow and Flash video work. The five Veo 3.1 Lite takes remain local review material. The five takes cost 50 credits in total.
+
+| Take | Decision and evidence |
+| --- | --- |
+| City Center A | Keep V1’s crop and loop. A holds the skyline steady, but the nearest red taillights jump backward as the loop restarts. |
+| City Center B | B has the more prominent train. Removing eight frames improves the nearest car’s join, but the office windows still look softer than V1. |
+| Japantown | Keep V1’s parked car and subtle reflections. A passing pillar at 1.08 s and a bright yellow storefront at 1.50 s draw attention away from the name. The higher phone crop clears the headlights. |
+| Driving | The bridge at 5.42 s gives the cleanest exit before the road brightens. The darker phone study keeps the taxi above the lettering. |
+| Aerial | The landing pad sits near center at 7 s, then keeps drifting. Use this moment as the end of the archived travel study. |
+
+Playwright sampled all 192 source frames per take and captured nine moments in both layouts. The mean absolute change in luma across the loop join was 1.118 for A and 1.062 for B, versus 0.367 for V1. The close-up of the lanes confirms the backward jump in both takes. V1 keeps the cars moving forward and preserves the title’s contrast.
+
+See [the local review workflow](Flow-review.md) for the comparison scripts and evidence.
