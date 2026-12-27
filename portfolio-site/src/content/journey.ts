@@ -1,38 +1,8 @@
-export type ProjectId = 'nest' | 'plated'
-
 export const STOPS = [
   { id: 'infotech', district: 'Westbrook' },
   { id: 'ops', district: 'City Center' },
   { id: 'sikh-sparks', district: 'Watson' },
   { id: 'liza-bilal', district: 'Heywood' },
-]
-
-export interface Board {
-  id: ProjectId
-  headline: string
-  story: string
-  shot: string
-  source: string
-  proof: number
-}
-
-export const BOARDS: Board[] = [
-  {
-    id: 'nest',
-    headline: 'One search for Toronto rentals.',
-    story: 'I built Nest to check multiple listing sites and rank apartments by budget, space and amenities.',
-    shot: '/assets/express/nest-ui.webp',
-    source: 'https://github.com/bmar1/nest',
-    proof: 1,
-  },
-  {
-    id: 'plated',
-    headline: 'A week of meals, one grocery list.',
-    story: 'I built Plated to turn a meal plan into a shopping list with grocery prices for each ingredient.',
-    shot: '/assets/express/plated-ui.webp',
-    source: 'https://github.com/bmar1/Plated',
-    proof: 0,
-  },
 ]
 
 // The last frame is also the cover. The first five shots are requested only on replay.

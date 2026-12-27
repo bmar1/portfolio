@@ -27,11 +27,27 @@ export interface Project {
   draft?: boolean
 }
 
+// The 501 billboards share their links and metrics with the longer lab entries.
+const nest = {
+  id: 'nest', name: 'Nest', href: 'https://nest-one-eta.vercel.app/',
+  headline: 'One search for Toronto rentals.',
+  metric: { value: '140+', label: 'listings ranked per search' },
+} as const
+
+const plated = {
+  id: 'plated', name: 'Plated', href: 'https://plated-app.online/',
+  headline: 'A week of meals, one grocery list.',
+  metric: { value: '100+', label: 'meal planners supported' },
+} as const
+
+export const BOARDS = [nest, plated] as const
+export type ProjectId = typeof BOARDS[number]['id']
+
 export const PROJECTS: Project[] = [
   {
-    id: 'plated',
+    id: plated.id,
     file: '01',
-    name: 'Plated',
+    name: plated.name,
     purpose: 'Meal planning and grocery tracking, in one place.',
     contribution:
       'I built a Spring Boot backend combining recipes, grocery pricing and nutrition data for 100+ meal planners. I used Docker and GitHub Actions to deploy to AWS.',
@@ -40,12 +56,12 @@ export const PROJECTS: Project[] = [
     width: 1245,
     height: 783,
     outcomes: [
-      { value: '100+', label: 'meal planners supported' },
+      plated.metric,
       { value: '400+', label: 'recipes' },
       { value: '86%', label: 'test coverage' },
     ],
     tech: ['Java', 'Spring Boot', 'React', 'AWS EC2', 'RDS', 'CloudWatch', 'Docker', 'JUnit', 'Mockito'],
-    href: 'https://plated-app.online/',
+    href: plated.href,
     why: {
       text: 'I started Plated as a student on a budget. I kept seeing people get stuck on meal planning, from working out what to buy to actually cooking it, so I built it myself.',
     },
@@ -74,9 +90,9 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    id: 'nest',
+    id: nest.id,
     file: '02',
-    name: 'Nest',
+    name: nest.name,
     purpose: 'Rental listings gathered and ranked in one search.',
     contribution:
       'I used RabbitMQ and GKE workers to collect rental listings in parallel. The API scores saved listings after collection and returns up to 20 matches.',
@@ -86,11 +102,11 @@ export const PROJECTS: Project[] = [
     height: 957,
     outcomes: [
       { value: '150+', label: 'successful searches' },
-      { value: '140+', label: 'listings ranked per search' },
+      nest.metric,
       { value: '<30s', label: 'observed time to results' },
     ],
     tech: ['React', 'Spring Boot', 'RabbitMQ', 'Docker', 'Kubernetes', 'GKE', 'Artifact Registry'],
-    href: 'https://nest-one-eta.vercel.app/',
+    href: nest.href,
     why: {
       text: 'Apartment hunting meant checking the same sites over and over. I also wanted to build something with queues and workers myself.',
     },

@@ -109,34 +109,63 @@ test('a role links to the matching billboard', async ({ page }) => {
   await expect(page.locator('#plated')).toBeInViewport()
 })
 
-test('billboards swap, and the full story opens and closes by keyboard', async ({ page }) => {
+test('keyboard selection shows one outcome and one visit link for the active project', async ({ page }) => {
   await open(page, '/#projects')
-  await expect(page.locator('#nest')).toHaveAttribute('aria-pressed', 'true')
-  await page.getByText('How it works').first().click()
+  const projects = page.locator('#projects')
+  const nest = projects.getByRole('button', { name: /^Nest,/ })
+  const plated = projects.getByRole('button', { name: /^Plated,/ })
+  const visit = projects.getByRole('link')
+  const outcome = projects.locator('.volume:visible')
+
+  await expect(nest).toHaveAttribute('aria-pressed', 'true')
+  await expect(visit).toHaveCount(1)
+  await expect(visit).toHaveAccessibleName(/Visit Nest/i)
+  await expect(visit).toHaveAttribute('href', 'https://nest-one-eta.vercel.app/')
+  await expect(outcome).toHaveText([/140\+.*listings/i])
+  await page.locator('#nest-panel').getByText('How it works').click()
   await expect(page.getByText(/RabbitMQ sends/)).toBeVisible()
-  await page.locator('#plated').click()
-  const story = page.getByRole('button', { name: 'The full story' })
-  await story.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog')).toContainText('TheMealDB')
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(story).toBeFocused()
+
+  await plated.press('Enter')
+  await expect(page).toHaveURL(/#plated$/)
+  await expect(plated).toHaveAttribute('aria-pressed', 'true')
+  await expect(nest).toHaveAttribute('aria-pressed', 'false')
+  await expect(visit).toHaveCount(1)
+  await expect(visit).toHaveAccessibleName(/Visit Plated/i)
+  await expect(visit).toHaveAttribute('href', 'https://plated-app.online/')
+  await expect(outcome).toHaveText([/100\+.*meal planners/i])
+  await expect(projects.getByRole('button', { name: 'The full story', includeHidden: true })).toHaveCount(0)
+  await expect(projects.locator('a[href*="github.com"]')).toHaveCount(0)
+
+  await nest.press('Space')
+  await expect(page).toHaveURL(/#nest$/)
+  await expect(nest).toHaveAttribute('aria-pressed', 'true')
+  await expect(visit).toHaveAccessibleName(/Visit Nest/i)
 })
 
-test('Back closes a project story before changing the selected billboard', async ({ page }) => {
+for (const viewport of [{ width: 1366, height: 768 }, PHONE]) {
+  test('project links and demo controls fit at ' + viewport.width + 'px', async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await open(page, '/#projects')
+    for (const id of ['nest', 'plated']) {
+      if (id === 'plated') await page.locator('#plated').click()
+      const panel = page.locator('#' + id + '-panel')
+      await expect(panel.getByRole('link')).toBeInViewport({ ratio: 1 })
+      await expect(panel.locator('.choices')).toBeInViewport({ ratio: 1 })
+    }
+  })
+}
+
+test('Back, Forward and reload restore the selected billboard and keyboard focus', async ({ page }) => {
   await open(page, '/#projects')
   await page.locator('#plated').click()
-  const trigger = page.getByRole('button', { name: 'The full story' })
-  await trigger.click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await page.goBack()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(trigger).toBeFocused()
+  await expect(page).toHaveURL(/#plated$/)
   await expect(page.locator('#plated')).toHaveAttribute('aria-pressed', 'true')
   await page.goBack()
+  await expect(page).toHaveURL(/#projects$/)
   await expect(page.locator('#nest')).toHaveAttribute('aria-pressed', 'true')
   await page.goForward()
+  await expect(page).toHaveURL(/#plated$/)
+  await expect(page.locator('#plated')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('#plated')).toBeFocused()
   await page.reload()
   await expect(page.locator('#plated')).toBeFocused()
@@ -321,7 +350,7 @@ test('Nest differentiates slow, failed, repeated and empty runs', async ({ page 
   await expect(status).toContainText('40 saved')
 })
 
-test('Plated exposes both cache layers and its engineering story', async ({ page }) => {
+test('Plated exposes both cache layers and explains the price lookup inline', async ({ page }) => {
   await open(page, '/#plated')
   const sim = page.locator('#plated-panel')
   await expect(sim.getByRole('status')).toContainText('External calls: 0')
@@ -331,8 +360,8 @@ test('Plated exposes both cache layers and its engineering story', async ({ page
   await expect(sim.getByRole('status')).toContainText('External calls: 1')
   await sim.getByText('Refresh fails').click()
   await expect(sim.getByRole('status')).toContainText('no available price')
-  await sim.getByRole('button', { name: 'The full story' }).click()
-  await expect(page.getByRole('dialog')).toContainText('Plated')
+  await sim.getByText('How it works').click()
+  await expect(sim.getByText(/Plated checks local prices first/)).toBeVisible()
 })
 
 test('Copy uses the same address as the email link', async ({ page }) => {

@@ -3,8 +3,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { build, normalizePath } from 'vite'
-import { BOARDS, REEL } from '../src/content/journey.ts'
-import { PROJECTS } from '../src/content/projects.ts'
+import { REEL } from '../src/content/journey.ts'
 
 const source = (name: string) => normalizePath(resolve('src', name))
 
@@ -29,16 +28,6 @@ await build({
     resolveId(id, importer) {
       // Bypass only the experimental router. Preserve main.tsx's CSS and mount.
       if (importer === source('main.tsx') && id === './Root') return source('App.tsx')
-    },
-    transform(code, id) {
-      if (id !== source('content/projects.ts')) return
-      // Projects.tsx spreads BOARDS over PROJECTS. Align the legacy image
-      // defaults with the V1 screenshots so the bundle has no dangling URLs.
-      for (const board of BOARDS) {
-        const original = PROJECTS.find(project => project.id === board.id)?.shot
-        if (original) code = code.replaceAll(original, board.shot)
-      }
-      return code
     },
     generateBundle: {
       order: 'post',

@@ -2,13 +2,17 @@
   overflow: clip; isolation: isolate; padding: clamp(1.35rem,2vw,2rem) 0 4rem;
   background: linear-gradient(#070b16,#121627 36%,var(--night) 68%,#070a14);
   & .market__street {
-    position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: min(43vw,720px);
-    object-fit: cover; object-position: center; opacity: .76;
+    position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: min(40vw,66svh,625px);
+    object-fit: cover; object-position: center; opacity: .66;
     mask-image: linear-gradient(transparent,#0008 20%,black 49%,#000b 65%,#0002 77%,transparent 92%);
   }
   & .stop-heading { margin-bottom: 1.25rem; text-shadow: 0 2px 5px #04060d; }
   & .route-number { text-shadow: none; }
-  & .rooftop { position: relative; height: calc(var(--wrap) * .213 + 33px); }
+  /* Each sign fills half the roof at 2.36:1. Reserve the remaining 33px for the supports. */
+  & .rooftop {
+    position: relative; margin-inline: auto; box-sizing: content-box;
+    width: min(100%, clamp(680px, 85%, 118svh)); aspect-ratio: 4.72; padding-bottom: 33px;
+  }
   & .rooftop::before {
     content: ""; position: absolute; inset: auto -2.5% 0; height: 9px;
     background: repeating-linear-gradient(90deg,#394759 0 4px,#101923 4px 36px);
@@ -45,7 +49,7 @@
   }
   & .hoarding[aria-pressed=true]::after { color: var(--lamp); filter: drop-shadow(0 0 4px currentColor); }
   & .hoarding:focus-visible { outline-offset: 10px; z-index: 3; }
-  & .hoarding[aria-pressed=false] .facade { filter: brightness(.76) saturate(.8); }
+  & .hoarding[aria-pressed=false] .facade { filter: brightness(.56) saturate(.68); }
   & .hoarding__cue {
     position: absolute; top: 12px; right: 14px; display: inline-flex; align-items: center; gap: 6px;
     padding: .45rem .75rem; background: #06101bf2; color: white; font: 650 1rem/1.2 var(--text);
@@ -60,7 +64,7 @@
   & .facade--nest { background: linear-gradient(115deg,#dcfeff 0%,#76fbff 38%,#307896 75%); color: #050f1a; }
   & .facade--nest img { position: absolute; inset: 0 0 0 auto; width: 66%; height: 100%; object-fit: cover; clip-path: polygon(26% 0,100% 0,100% 100%,0 100%); }
   & .facade--nest b { position: absolute; left: 6%; top: 10%; font: 400 23.5cqw/1 "NC Block"; letter-spacing: -.045em; text-transform: uppercase; transform: skewY(-6deg); text-shadow: .5cqw .4cqw #8ef5fa; }
-  & .facade--nest em { position: absolute; left: 6%; bottom: 14%; font: 500 3.15cqw var(--code); background: #061420; color: #8ef5fa; padding: .2em .65em; transform: skewY(-6deg); }
+  & .facade--nest em { position: absolute; left: 6%; bottom: 14%; font: 500 max(13px, 3.15cqw) var(--code); background: #061420; color: #8ef5fa; padding: .2em .65em; transform: skewY(-6deg); }
   /* The same two sources light (or black out) the apartment windows. */
   &:has([data-run]) .facade--nest::before {
     content: ""; position: absolute; z-index: 1; inset: 14% 18% 56% 70%;
@@ -80,17 +84,18 @@
     content: "Plated"; position: absolute; inset: 0; color: #fffadb; opacity: 0; text-shadow: 0 0 .55em #ffe686;
     animation: diner .48s var(--settle) both;
   }
-  & .facade--plated em { position: absolute; right: 15%; bottom: 15%; padding: .08em .5em; border-block: 2px solid; font: 700 4.2cqw var(--head); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-8deg); }
-  & .panel-x { --signal: var(--cyan); display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1fr); gap: 7vw; padding-top: 3.3rem; }
+  & .facade--plated em { position: absolute; right: 15%; bottom: 15%; padding: .08em .5em; border-block: 2px solid; font: 700 max(13px, 4.2cqw) var(--head); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-8deg); }
+  & .panel-x {
+    --signal: var(--cyan); display: grid; grid-template-columns: minmax(0,.72fr) minmax(0,1fr);
+    gap: 6vw; padding-top: clamp(1.7rem,3vw,3.4rem);
+  }
   & [data-project=plated] { --signal: #ffac74; }
-  & .panel-x__copy h3 { font-size: clamp(2.35rem,4vw,4rem); font-weight: 650; line-height: 1; letter-spacing: -.056em; text-wrap: balance; }
-  & .panel-x p { color: var(--soft); font-size: clamp(1.0625rem,1.35vw,1.25rem); }
-  & .panel-x__copy p { margin-top: 1.1rem; }
-  & .volume strong { color: var(--signal); font-size: 1.3em; margin-right: .2em; }
-  & .panel-x__links { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1.5rem; margin-top: 1.3rem; font-weight: 600; }
-  & .panel-x__links :is(a,button) { display: inline-flex; gap: .45rem; min-height: 44px; align-items: center; }
-  & .panel-x__links .cta { min-height: 54px; gap: 1rem; }
-  & .panel-x__links button { text-decoration: underline; text-underline-offset: 5px; }
+  & .panel-x p { color: var(--soft); font-size: clamp(1rem,1.28vw,1.2rem); }
+  & .panel-x__copy { padding-top: .9rem; }
+  & .panel-x__copy h3 { font-size: clamp(1.32rem,1.95vw,2.05rem); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
+  & .volume { margin: 1.5rem 0; }
+  & .volume strong { display: block; font: 700 clamp(3.6rem,5.2vw,5.3rem)/1 var(--head); color: var(--signal); letter-spacing: -.02em; }
+  & .panel-x__copy .cta { gap: 1rem; }
 }
 .nc .example {
   border-top: 2px solid var(--signal); padding-top: .85rem;
@@ -106,7 +111,7 @@
   & .saved .branch { stroke-dasharray: 1; animation: trace .48s .36s var(--settle) backwards; }
   & .failed { stroke: #ff8178; color: #ff928a; }
   & .failed path:first-child { stroke-dasharray: 7 5; }
-  & .diagram span { position: absolute; top: 65%; transform: translateX(-50%); font: 500 clamp(.75rem,1.13vw,1rem) var(--code); letter-spacing: -.045em; white-space: nowrap; }
+  & .diagram span { position: absolute; top: 65%; transform: translateX(-50%); font: 500 clamp(.8125rem,1.13vw,1rem) var(--code); letter-spacing: -.045em; white-space: nowrap; }
   & .diagram span:first-of-type { left: 7%; }
   & .diagram span:nth-of-type(2) { left: 37%; top: auto; bottom: 82%; }
   & .diagram span:nth-of-type(3) { left: 37%; top: 82%; }
@@ -117,7 +122,7 @@
   & .choices button:is(:hover,[aria-pressed=true]) { color: var(--yellow); }
   & .choices button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 5px; }
   & summary { color: var(--soft); }
-  & .lookup { display: flex; justify-content: space-between; padding-block: 2.4rem; color: var(--mute); font: 500 clamp(.8rem,1.13vw,1rem) var(--code); }
+  & .lookup { display: flex; justify-content: space-between; padding-block: 2.4rem; color: var(--mute); font: 500 clamp(.8125rem,1.13vw,1rem) var(--code); }
   & .lookup li { display: grid; justify-items: center; gap: .8rem; position: relative; width: 33.333%; }
   & .lookup li::before { content: ""; width: 16px; height: 16px; border: 2px solid; background: var(--night); z-index: 1; }
   & .lookup li + li::after { content: ""; width: 100%; position: absolute; top: 7px; right: 50%; border-top: 2px solid; transition: transform .4s var(--move); transform-origin: left; }
@@ -130,58 +135,64 @@
 @keyframes trace { from { stroke-dashoffset: 1; } }
 @media (min-width: 961px) {
   .nc .market {
-    & .panel-x { padding-top: 2.6rem; }
-    & .diagram { margin-block: 1rem 1.25rem; }
+    & .diagram { margin-block: .8rem 1rem; }
     & .example p { min-height: 3em; }
   }
 }
+@media (min-width: 961px) and (max-height: 850px) {
+  .nc .market {
+    & .panel-x { padding-top: 1.65rem; }
+    & .lookup { padding-block: 1.65rem; }
+    & .diagram { margin-block: .65rem .75rem; }
+  }
+}
 @media (hover:hover) {
-  .nc .market .hoarding[aria-pressed=false]:hover .facade { filter: brightness(.94); }
+  .nc .market .hoarding[aria-pressed=false]:hover .facade { filter: brightness(.83); }
 }
 @media (max-width: 960px) {
   .nc .market {
-    & .panel-x { grid-template-columns: minmax(0,1fr); gap: 2rem; }
-    & .panel-x__copy p { max-width: 50ch; }
+    & .panel-x { grid-template-columns: minmax(0,1fr); gap: 1.65rem; }
+    & .panel-x__copy {
+      display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
+      padding-top: 0; gap: .85rem .7rem;
+    }
+    & .panel-x__copy h3 { grid-column: 1 / -1; }
+    & .volume { margin: 0; line-height: 1.18; }
+    & .volume strong { margin-bottom: .2rem; font-size: 2.1rem; }
     & .hoarding__cue { top: 4px; font-size: .9rem; }
-    & .market__street { height: 65vw; }
+    & .stop-heading .stop-location { font-size: .8125rem; }
+    & .market__street { height: 51vw; }
   }
 }
 @media (max-width: 680px) {
   .nc .market {
-    & .rooftop { height: calc(var(--wrap) * .78 + 32px); }
+    & .rooftop { width: 100%; aspect-ratio: auto; height: calc(var(--wrap) * .58 + 32px); padding: 0; }
     & .hoarding { width: 96%; }
     & #nest { top: 0; left: 0; bottom: auto; }
     & #plated { right: 0; }
     /* The stacked signs share a single row of overhead lights. */
     & #plated::before, & #plated::after { content: none; }
     & #nest[aria-pressed=false] { transform: translateY(-4px) rotate(-2deg) scale(.95); }
-    & #nest[aria-pressed=false] em { bottom: 18%; }
+    & .hoarding[aria-pressed=false] { width: 79%; }
+    & .hoarding[aria-pressed=false] .facade { aspect-ratio: 4; }
+    & .hoarding[aria-pressed=false] .facade b { font-size: 14cqw; }
+    & .hoarding[aria-pressed=false] em { display: none; }
     & #plated[aria-pressed=false] { transform: rotate(3deg) scale(.95); }
     & #nest .hoarding__cue { left: auto; right: 7px; }
     & #plated .hoarding__cue { top: auto; left: 7px; right: auto; bottom: 7px; }
     & .hoarding__cue { font-size: .875rem; padding: .35rem .55rem; }
-    & .market__street { height: 122vw; }
-    & .panel-x { padding-top: 2.25rem; }
-    & .panel-x__links { gap: .25rem 1rem; font-size: 1rem; }
-    & .panel-x__links .cta { padding-inline: 1rem; gap: .5rem; }
+    & .market__street { height: 103vw; }
+    & .panel-x { padding-top: 1.35rem; gap: 1.5rem; }
+    & .panel-x__copy h3 { font-size: clamp(1.125rem, 5.25vw, 1.32rem); }
+    & .example h4 { font-size: clamp(1.125rem, 4.85vw, 1.4rem); }
+    & .example h4 span { font-size: .8125rem; }
+    & .lookup { padding-block: 1.2rem; }
+    & .lookup ~ .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .7rem; }
+    & .choices button { font-size: clamp(.92rem, 4vw, 1rem); }
+    & .panel-x__copy .cta { min-height: 46px; padding-inline: .85rem; gap: .55rem; font-size: .925rem; }
     & .diagram { margin: 2rem 0 2.45rem; }
     & .diagram svg { transform: scaleY(1.26); }
     & .diagram span:nth-of-type(2) { bottom: 91%; }
     & .diagram span:nth-of-type(3) { top: 91%; }
   }
-}
-.nc .story {
-  & .story__body { padding: clamp(1.5rem,4vw,2.75rem); }
-  & h2 { padding: 1.6rem clamp(1.5rem,4vw,2.75rem) 1.3rem; letter-spacing: -.03em; }
-  &[data-project=nest] h2 { background: #94faff; color: #080d16; font: 400 clamp(3.5rem,9vw,5.5rem)/1 "NC Block"; }
-  &[data-project=plated] h2 { background: #ee3c28; color: #fff2c6; font: 400 clamp(3.25rem,8vw,5rem)/1.1 "NC Diner"; text-transform: none; text-shadow: 0 3px #a3251c; }
-  & .story__lede { max-width: 58ch; margin-bottom: 1rem; font-size: 1.2rem; }
-  & .facts { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; margin-block: 1.5rem; color: var(--soft); }
-  & .facts b { color: var(--ink); }
-  & img { width: 100%; height: auto; }
-  & h3 { margin: 2.25rem 0 .9rem; font-size: 1.5rem; }
-  & dl, & ul:not(.facts) { display: grid; gap: 1.1rem; }
-  & dt { font-weight: 650; }
-  & dd, & li, & h3 ~ p { max-width: 66ch; color: var(--soft); }
-  & a { margin-top: 1.5rem; display: inline-flex; gap: .5rem; align-items: center; color: var(--cyan); }
 }

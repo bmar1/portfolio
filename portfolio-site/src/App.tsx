@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
 import SiteNav from './components/SiteNav'
 import Contact from './sections/Contact'
 import Experience from './sections/Experience'
 import Hero from './sections/Hero'
 import Leadership from './sections/Leadership'
 import OffGrid from './sections/OffGrid'
-import Projects, { ProjectStory } from './sections/Projects'
-import type { ProjectId } from './content/journey'
+import Projects from './sections/Projects'
 import { useMotionSetting } from './utils/useMotionSetting'
 import { useInitialHash } from './utils/useHash'
 import './styles/express.css'
@@ -15,28 +13,6 @@ import './styles/plaza.css'
 export default function App() {
   useInitialHash()
   const [still, toggle] = useMotionSetting()
-  const [story, setStory] = useState<ProjectId | null>(() => history.state?.story ?? null)
-  const storyTrigger = useRef<HTMLElement | null>(null)
-
-  // A story is one history entry, so Back dismisses it before changing stops.
-  const openStory = (id: ProjectId) => {
-    storyTrigger.current = document.activeElement as HTMLElement
-    history.pushState({ story: id }, '')
-    setStory(id)
-  }
-  useEffect(() => {
-    const sync = () => {
-      const next = history.state?.story ?? null
-      setStory(next)
-      // Chromium restores the fragment's focus *after* closing the dialog.
-      // Reapply native focus return once the browser finishes traversal.
-      if (story && !next) {
-        requestAnimationFrame(() => storyTrigger.current?.focus({ preventScroll: true }))
-      }
-    }
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
-  }, [story])
 
   return (
     <div className="nc" data-still={still || undefined}>
@@ -47,12 +23,11 @@ export default function App() {
       <main>
         <Hero still={still} />
         <Experience still={still} city="City Center" />
-        <Projects city="City Center" onStory={openStory} />
+        <Projects city="City Center" />
         <Leadership still={still} />
         <OffGrid />
         <Contact />
       </main>
-      {story && <ProjectStory id={story} onClose={() => history.back()} />}
     </div>
   )
 }

@@ -28,7 +28,7 @@ function saveData() {
 }
 
 function firstArrival() {
-  if (location.hash || document.hidden || history.state?.story || scrollY > 0 || saveData()) return false
+  if (location.hash || document.hidden || scrollY > 0 || saveData()) return false
   try { return !sessionStorage.getItem(arrivalKey) } catch { return false }
 }
 
