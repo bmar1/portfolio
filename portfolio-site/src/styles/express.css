@@ -144,38 +144,15 @@ html:has(.nc) { scroll-behavior: auto; }
   .nc .site-nav .site-nav__me svg, .nc .site-nav .motion-setting svg { display: none; }
 }
 
-/* A passing support hides the cut. Both frames stay mounted until it clears. */
+/* Keep the City Center poster and motion on the same crop throughout Signature. */
 .nc .hero-x {
   isolation: isolate; display: flex; align-items: center; min-height: max(690px, 100svh);
   overflow: hidden; background: #040710;
-  & .hero-x__views, & .skyline, & .skyline img, & .wipe, & .scenery { position: absolute; inset: 0; width: 100%; height: 100%; }
+  & .hero-x__views, & .skyline, & .skyline img { position: absolute; inset: 0; width: 100%; height: 100%; }
   & .hero-x__views { z-index: -2; }
   & .hero-x__views img { object-fit: cover; }
-  & .wipe { overflow: hidden; isolation: isolate; }
-  & .scenery { background: #040710; }
   & .skyline { overflow: hidden; }
-  & .skyline img { left: 8%; width: 105%; max-width: none; object-position: 50% 46%; }
-  & .skyline:not([data-city="City Center"]) img { mask-image: linear-gradient(90deg,transparent,black 24%); left: 17%; object-position: 40% 50%; }
-  & .skyline[data-city="Toronto"] img { object-position: 34% center; }
-  /* Counter-translate the scenery as each support sweeps across the glass. */
-  & .wipe + .wipe, & .wipe + .wipe .scenery, & .pillar { transition: transform .72s var(--move); }
-  & .pillar {
-    position: absolute; inset: 0 0 0 90%;
-    background: repeating-linear-gradient(-45deg,#e79938 0 13px,#130e1b 13px 26px) 83% 74% / 6% 20% no-repeat,
-      linear-gradient(90deg,#100d1a,#623146 5%,#101524 6% 14%,#050711 14% 69%,#28334b 72%,#080e18 75% 93%,#378395 96%,#0c1221 100%);
-    transform: translateX(100%);
-  }
-  & .wipe[data-covered] { transform: translateX(-100%); }
-  & .wipe[data-covered] .scenery { transform: translateX(100%); }
-  & .wipe[data-covered] .pillar { transform: none; }
-  @starting-style {
-    & .wipe + .wipe { transform: translateX(-100%); }
-    & .wipe + .wipe .scenery { transform: translateX(100%); }
-    & .pillar { transform: none; }
-  }
-  /* The poster and moving picture share a crop. Mask the whole pane once
-     so its stationary frame cannot show through the moving glass. */
-  & .scenery:has([data-city="City Center"]) {
+  & .hero-x__views {
     background: radial-gradient(ellipse at 30% 40%,#111733,transparent 52%),#040611;
   }
   & .skyline[data-city="City Center"] {
@@ -186,17 +163,17 @@ html:has(.nc) { scroll-behavior: auto; }
   }
   & .hero-x__views::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(0deg,#04060d 0%,#04060dec 6%,#04091432 22%,transparent 47%,transparent 77%,#03051170 92%,#030512e8 100%),
+    background: linear-gradient(0deg,#04060d 0%,#04060da6 5%,#04091428 18%,transparent 47%,transparent 77%,#03051170 92%,#030512e8 100%),
       linear-gradient(90deg,#02040cec 0%,#030615ab 28%,#05081ab0 42%,#04061124 64%,transparent 84%,#05070e45);
   }
   & .weather { pointer-events: none; position: absolute; inset: 0 0 12% 47%; overflow: hidden; mask-image: linear-gradient(90deg,transparent,#000 25%); }
   & .weather::before {
     content: ""; position: absolute; inset: -480px 0 0;
     background: url('/assets/express/rain.webp') 0 0 / 720px 480px;
-    animation: rain-fall 1.55s linear infinite paused; opacity: .36;
+    animation: rain-fall 1.55s linear infinite paused; opacity: .19;
   }
-  &[data-awake]:not([data-arriving]) .wipe:first-child + .weather::before { animation-play-state: running; }
-  & .hero-x__copy { padding-block: calc(var(--bar) + 1rem) max(138px,15svh); }
+  &[data-awake]:not([data-arriving]) .weather::before { animation-play-state: running; }
+  & .hero-x__copy { padding-block: calc(var(--bar) + 1rem) max(94px,11svh); }
   & h1 {
     position: relative; width: min(61vw, 96svh, 960px); line-height: 0;
     margin: calc(-1 * min(3vw, 4.8svh, 48px)) 0 calc(-1 * min(3.35vw, 5.3svh, 53px)) max(-1.55vw,-25px);
@@ -209,51 +186,15 @@ html:has(.nc) { scroll-behavior: auto; }
   & .plain { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
   & .plain svg { color: var(--cyan); }
 }
-@keyframes wait-for-stop { from { opacity: 0; } }
 @keyframes rain-fall { to { transform: translateY(480px); } }
 
-.nc .journey {
-  position: absolute; bottom: 0; left: 0; right: 0; height: max(88px,11svh);
-  display: flex; align-items: center; gap: clamp(1.25rem,3vw,3rem); padding-right: 13rem;
-  border-top: 1px solid #90daff38;
-  &::before {
-    content: ""; position: absolute; top: -3px; left: 0; width: 44px; height: 4px;
-    transform: translateX(calc(var(--station, 22px) - 50%));
-    background: repeating-linear-gradient(90deg,var(--yellow) 0 14px,transparent 14px 16px);
-    box-shadow: 0 0 12px #fcee0a46;
-    transition: transform .72s var(--move);
-  }
-  & .route-name { display: inline-flex; align-items: center; gap: .6rem; font: 700 1.55rem var(--head); text-transform: uppercase; }
-  & .route-name svg { color: var(--yellow); }
-  & button { position: relative; display: inline-flex; align-items: center; min-height: 46px; font: 700 1rem var(--display); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
-  & button + button { flex: 1; }
-  & button + button::before { content: ""; height: 6px; flex: 1; margin-right: clamp(1.25rem,3vw,3rem); pointer-events: none;
-    background: linear-gradient(#5791a7,#5791a7) left center/100% 1px no-repeat,repeating-linear-gradient(110deg,#67aec2 0 2px,transparent 2px 5px) right/23px 100% no-repeat; }
-  & button i { width: 11px; height: 11px; border: 2px solid currentColor; transform: rotate(45deg); margin-right: 1rem; transition: transform .2s var(--settle); }
-  & button:hover i { transform: rotate(135deg); }
-  & button[aria-pressed="true"] { color: var(--cyan); }
-  & [aria-pressed="true"] i { background: currentColor; outline: 1px solid; outline-offset: 4px; box-shadow: 0 0 18px #20c9de; }
-  & output { position: absolute; right: 0; bottom: 96%; color: var(--ink); background: var(--night); font-size: .94rem; }
-  & output[data-loading] { animation: wait-for-stop .28s step-end; }
-  & output:not(:empty) { padding: .3rem .6rem; }
-  & .locator { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-}
 @media (max-width: 69em) {
-  .nc .journey { padding-right: 4.5rem; gap: 1.2rem; }
   .nc .hero-x p:not(.hero-x__role) { width: min(50vw,42ch); }
-}
-@media (max-width: 56em) {
-  .nc .journey { justify-content: space-between; gap: .5rem; }
-  .nc .journey button + button { flex: none; }
-  .nc .journey button + button::before, .nc .journey .route-name svg { display: none; }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .nc .hero-x {
     min-height: max(670px,100svh); align-items: end;
-    & .hero-x__copy { padding-block: max(calc(var(--bar) + 8rem),34svh) max(116px,14svh); }
-    & .skyline:not([data-city="City Center"]) img { mask-image: none; }
-    & .skyline[data-city] img { left: 0; width: 100%; height: 73%; object-position: 48% center; }
-    & .skyline[data-city="Toronto"] img { object-position: 39% center; }
+    & .hero-x__copy { padding-block: max(calc(var(--bar) + 8rem),34svh) max(86px,11svh); }
     & .skyline[data-city="City Center"] { height: 62%; left: 0; mask-image: linear-gradient(180deg,#000 68%,transparent); }
     & .skyline[data-city="City Center"] img, & .window-view { height: 100%; object-position: 45% center; }
     & .hero-x__views::after { background: linear-gradient(0deg,#03050c 2%,#050815 32%,#040510ed 41%,#040510ad 54%,transparent 74%,transparent 86%,#040516d4 98%); }
@@ -265,27 +206,14 @@ html:has(.nc) { scroll-behavior: auto; }
     & .cta { padding-inline: 1.1rem; min-height: 50px; }
   }
 }
-@media (max-width: 47.5em) {
-  .nc .journey {
-    padding-right: 54px; height: max(78px,10svh); gap: 6px;
-    & .route-name { font-size: 0; gap: 0; }
-    & .route-number { font-size: 1.125rem; padding: 4px 6px; }
-    & button { font-size: clamp(13px,3.4vw,1rem); letter-spacing: 0; }
-    & button i { width: 7px; height: 7px; margin-right: 6px; }
-    & [aria-pressed=true] i { outline-offset: 2px; }
-  }
-}
 @media (max-width: 760px) and (max-height: 720px) {
   .nc .hero-x {
     min-height: max(640px,100svh);
-    & .hero-x__copy { padding-block: max(calc(var(--bar) + 6rem),28svh) 98px; }
+    & .hero-x__copy { padding-block: max(calc(var(--bar) + 6rem),28svh) 80px; }
     & .hero-x__actions { margin-top: 1rem; }
     & .skyline[data-city="City Center"] { height: 55%; }
     & h1 { width: min(95vw,50svh); }
   }
-}
-@media (max-width: 31em) {
-  .nc .journey .route-name { display: none; }
 }
 @media (max-width: 27em) {
   .nc :is(#offgrid,.work,.market) h2 { font-size: min(3rem,14vw); }
@@ -296,13 +224,6 @@ html:has(.nc) { scroll-behavior: auto; }
   .nc .site-nav .site-nav__me { font-size: 1.05rem; gap: .5rem; }
   .nc .site-nav .site-nav__me svg { width: 30px; }
   .nc .site-nav .site-nav__menu { margin-left: .8rem; }
-}
-@media (max-width: 384px) {
-  .nc .journey button { text-transform: none; }
-}
-@media (max-width: 330px) {
-  .nc .journey { gap: 3px; }
-  .nc .journey button i { width: 6px; height: 6px; margin-right: 5px; }
 }
 @media (max-width: 21em) {
   .nc .site-nav {

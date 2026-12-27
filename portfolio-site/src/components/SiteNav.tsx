@@ -69,7 +69,7 @@ export default function SiteNav({ still, onToggle }: { still: boolean; onToggle?
           </svg>
           <span>{PROFILE.name}</span>
         </a>
-        <span className="site-nav__role">Backend developer · Toronto</span>
+        <span className="site-nav__role">Software engineer · Toronto</span>
         <button
           ref={button}
           type="button"

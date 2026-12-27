@@ -1,27 +1,21 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, RotateCcw, TramFront } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUpRight, RotateCcw } from 'lucide-react'
 import Plaza from '../components/Plaza'
 import { CONTACT } from '../content/profile'
 import { MIGRATION } from '../content/experience'
 
-const VIEWS = {
-  'City Center': '/assets/express/window.webp',
-  Japantown: '/assets/express/japantown-hd.webp',
-  Toronto: '/assets/express/waterfront.webp',
-}
-export type City = keyof typeof VIEWS
-const cities = Object.keys(VIEWS) as City[]
+export type City = 'City Center' | 'Japantown' | 'Toronto'
 const portrait = '(max-width: 760px) and (orientation: portrait)'
 const portraitView = '/assets/express/window-portrait.webp'
 
-function Skyline({ city, active }: { city: City, active: boolean }) {
+function Skyline({ active }: { active: boolean }) {
   return (
-    <div className="skyline" data-city={city} data-lit={active && !saveData() || undefined}>
+    <div className="skyline" data-city="City Center">
       <picture>
-        {city === 'City Center' && <source media={portrait} srcSet={portraitView} />}
-        <img src={VIEWS[city]} alt="" width={1920} height={1080} fetchPriority="high" />
+        <source media={portrait} srcSet={portraitView} />
+        <img src="/assets/express/window.webp" alt="" width={3840} height={2160} fetchPriority="high" />
       </picture>
-      {city === 'City Center' && <WindowView active={active} />}
+      <WindowView active={active} />
     </div>
   )
 }
@@ -45,9 +39,19 @@ function WindowView({ active }: { active: boolean }) {
   useEffect(() => {
     const pane = video.current!
     if (!active || saveData()) return
-    if (!pane.src) pane.src = '/assets/express/window.mp4'
-    void pane.play().catch(() => { /* Keep the still on browsers that block playback. */ })
-    return () => pane.pause()
+    const screen = matchMedia(portrait)
+    const play = () => {
+      // The smaller movie has the same 45% crop as the phone poster.
+      const src = screen.matches ? '/assets/express/window-portrait.mp4' : '/assets/express/window.mp4'
+      if (pane.getAttribute('src') !== src) pane.src = src
+      void pane.play().catch(() => { /* Keep the still if playback is blocked. */ })
+    }
+    play()
+    screen.addEventListener('change', play)
+    return () => {
+      screen.removeEventListener('change', play)
+      pane.pause()
+    }
   }, [active])
   return (
     <video ref={video} className="window-view" muted loop playsInline tabIndex={-1}
@@ -55,16 +59,8 @@ function WindowView({ active }: { active: boolean }) {
   )
 }
 
-interface Props {
-  city: City
-  onCity: (city: City) => void
-  still: boolean
-}
-
-export default function Hero({ city, onCity, still }: Props) {
+export default function Hero({ still }: { still: boolean }) {
   const hero = useRef<HTMLElement>(null)
-  const route = useRef<HTMLDivElement>(null)
-  const request = useRef(0)
   const [awake, setAwake] = useState(false)
   const [arriving, setArriving] = useState(() => !still && firstArrival())
   const exit = useCallback(() => setArriving(false), [])
@@ -72,12 +68,6 @@ export default function Hero({ city, onCity, still }: Props) {
     if (!arriving) return
     try { sessionStorage.setItem(arrivalKey, 'yes') } catch { /* Optional storage */ }
   }, [arriving])
-  const [cut, setCut] = useState<City[]>([])
-  // The stack is temporary scenery. A cancelled transition must never be
-  // able to restore its old destination over the selected city.
-  const layers = cut.includes(city) && !still ? cut : [city]
-  const [pending, setPending] = useState<City | null>(null)
-  const [error, setError] = useState('')
 
   useEffect(() => {
     const el = hero.current!
@@ -85,7 +75,7 @@ export default function Hero({ city, onCity, still }: Props) {
     const sync = () => {
       const awake = visible && !document.hidden
       setAwake(awake)
-      if (!awake) { setArriving(false); setCut([]) }
+      if (!awake) setArriving(false)
     }
     const observer = new IntersectionObserver(([entry]) => {
       // A fragment link can leave the last strip of the hero under the
@@ -101,99 +91,31 @@ export default function Hero({ city, onCity, still }: Props) {
     }
   }, [])
 
-  // Keep both sides of an interrupted cut mounted. CSS reverses the moving
-  // masks from their current positions, even on a rapid three-stop journey.
-  useEffect(() => {
-    if (!cut.length) return
-    let live = true
-    const cuts = [...hero.current!.querySelectorAll('.wipe')].flatMap((el) => el.getAnimations())
-    Promise.allSettled(cuts.map((cut) => cut.finished)).then(() => {
-      if (live) setCut((active) => active === cut ? [] : active)
-    })
-    return () => { live = false }
-  }, [cut])
-
   if (still && arriving) setArriving(false)
-  if (still && cut.length) setCut([])
-
-  // The little carriage rides above the selected label. Measure the text
-  // instead of the button, which includes the connecting line on desktop.
-  useLayoutEffect(() => {
-    const strip = route.current!
-    const label = strip.querySelector<HTMLElement>('[aria-pressed=true] span')!
-    const place = () => {
-      const box = label.getBoundingClientRect()
-      const center = box.left + box.width / 2 - strip.getBoundingClientRect().left
-      strip.style.setProperty('--station', center + 'px')
-    }
-    place()
-    const observer = new ResizeObserver(place)
-    observer.observe(strip)
-    strip.querySelectorAll('button, .route-name').forEach(el => observer.observe(el))
-    return () => observer.disconnect()
-  }, [city])
 
   const replay = () => {
-    // A late decode must not change the view under the City Center title.
-    request.current++
-    setPending(null)
-    setError('')
-    setCut([])
-    onCity('City Center')
     const pane = hero.current?.querySelector<HTMLVideoElement>('.window-view')
     if (pane?.readyState) pane.currentTime = 0
     hero.current?.scrollIntoView({ behavior: 'instant' })
     setArriving(true)
   }
 
-  const ride = async (next: City) => {
-    const ticket = ++request.current
-    setArriving(false)
-    setError('')
-    setPending(next === city ? null : next)
-    if (next === city) return
-    const image = new Image()
-    image.src = next === 'City Center' && matchMedia(portrait).matches ? portraitView : VIEWS[next]
-    try {
-      await image.decode()
-      if (ticket !== request.current || !hero.current) return
-      const animate = !still && !document.hidden && hero.current.getBoundingClientRect().bottom > 0
-      setCut((active) => {
-        if (!animate) return []
-        const stack = active.includes(city) ? active : [city]
-        return stack.includes(next) ? [...stack] : [...stack, next]
-      })
-      onCity(next)
-    } catch {
-      if (ticket === request.current) setError(`Couldn’t load ${next}. Choose the stop to retry.`)
-    } finally {
-      if (ticket === request.current) setPending(null)
-    }
-  }
-
   return (
     <section ref={hero} id="hero" className="hero-x" aria-label="Introduction" data-awake={awake || undefined} data-arriving={arriving || undefined}>
       <div className="hero-x__views" aria-hidden>
-        {layers.map((view, i) => (
-          <div key={view} className="wipe" data-covered={i > layers.indexOf(city) || undefined}>
-            <div className="scenery">
-              <Skyline city={view} active={awake && !still && !arriving && view === city} />
-            </div>
-            {i > 0 && <span className="pillar" />}
-          </div>
-        ))}
+        <Skyline active={awake && !still && !arriving} />
         {!saveData() && <div className="weather" />}
       </div>
       {arriving && <Plaza onExit={exit} />}
       <div className="wrap hero-x__copy">
         <h1>
           <picture>
-            <source media="(max-width: 760px)" srcSet="/assets/express/wordmark-760.webp" />
+            <source media="(max-width: 760px)" srcSet="/assets/express/wordmark-760.webp 760w, /assets/express/wordmark.webp 1400w" sizes="96vw" />
             <img src="/assets/express/wordmark.webp" alt="Bilal Umar" width={1400} height={700}
               className="wordmark" fetchPriority="high" />
           </picture>
         </h1>
-        <p className="hero-x__role">Backend developer in <span className="signal">Toronto.</span></p>
+        <p className="hero-x__role">Software engineer in <span className="signal">Toronto.</span></p>
         <p>At Ontario Public Service, I migrated {MIGRATION.screens} configuration screens to .NET and React two weeks early.</p>
         <span className="availability">{CONTACT.availability.text}</span>
         <div className="hero-x__actions">
@@ -202,28 +124,6 @@ export default function Hero({ city, onCity, still }: Props) {
             Resume <ArrowUpRight size={21} aria-hidden />
           </a>
         </div>
-      </div>
-      <div ref={route} className="wrap journey" role="group" aria-label="City view">
-        <span className="route-name"><TramFront size={23} aria-hidden /><b className="route-number">501</b> Queen</span>
-        {cities.map((name, index) => (
-          <button key={name} type="button" aria-label={`Show ${name}`} aria-pressed={city === name}
-            onClick={() => ride(name)}
-            onKeyDown={event => {
-              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-              const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-              if (!step) return
-              event.preventDefault()
-              const next = (index + step + cities.length) % cities.length
-              route.current?.querySelectorAll('button')[next].focus({ preventScroll: true })
-              void ride(cities[next])
-            }}>
-            <i /><span>{name}</span>
-          </button>
-        ))}
-        <output data-loading={!!pending || undefined}>{pending ? `Loading ${pending}…` : error}</output>
-        <span className="locator" aria-live="polite">
-          {city === 'Toronto' ? 'Toronto Waterfront' : `Night City, ${city}`}
-        </span>
       </div>
       {!still && !arriving && (
         <button type="button" className="intro-replay" aria-label="Replay intro"
