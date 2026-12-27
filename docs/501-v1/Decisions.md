@@ -146,3 +146,34 @@ Use a fresh output directory for each run. Inspect the train, portrait versions,
 The player now waits for the first video frame and page fonts to be ready, with a 200 ms fallback. The encoded train is unchanged. The final GPU-enabled Chromium check reported 12 dropped presentation frames on the first 1920 × 1080 run, then zero at 2560 × 1440 and zero on an emulated 390 × 844 phone at 3×. All three reached the end at 2.625 s. The first paint after the title transfer followed 631–632 ms later. Actual playback depends on decoding and device load.
 
 The workshop progressed from Room through Welcome, Mic, Lab, Kahoot and Everyone on both desktop and phone. Assigning distinct keys to the organizer annotation and progress bar fixed a stale overlay when switching perspectives. The map, billboards, project examples and contact links were checked with Playwright. Nothing has been pushed or deployed.
+
+## 26 December 2026 · Project billboards and personal stories
+
+The approved Signature version was pushed to the experimental branch in ten commits through f591fb9. This review builds on that snapshot. The four audience reviews were simulated perspectives. The measurements below came from Chromium.
+
+### Projects
+
+Keep the two clickable ads, dim the inactive sign, and let each project make one claim. Nest ranks 140+ listings per search. Plated supports 100+ meal planners. Each sign has a short line and one Visit link. The project source links and full-story dialog distracted from the simulations, so the main page now keeps the engineering explanation in How it works. The other lab routes retain their project stories. Back and Forward move between selected ads.
+
+At the Projects anchor, the Nest controls and Visit link now fit on both test screens. The table records the top and bottom of each element in CSS pixels from the viewport top.
+
+| Viewport | Element | Before | After |
+| --- | --- | --- | --- |
+| 1366 × 768 | Rooftop | 210–497 | 210–435 |
+| 1366 × 768 | Nest simulation controls | 796–840 | 707–751 |
+| 390 × 844 | Rooftop | 153–453 | 153–385 |
+| 390 × 844 | Nest simulation controls | 1071–1115 | 726–770 |
+
+The inactive phone ad uses a shorter crop. Placing Visit beside the metric also leaves room for both rows of Plated controls at 390 × 844. Shorter phones can scroll to the controls. The train, skyline, Experience, Community and Contact keep their previous designs.
+
+### Off the Clock
+
+Timmy opens the photo roll. The other captions connect the Seneca crew to helping people, lifting to recruiting, quiet walks to a joke about walking pace, and gaming to Expedition 33 and League. A day off with family, food and Reels comes before the smaller engineering feed. The existing photos and illustrations stay in place until Bilal provides personal shots. The three engineering clips still load only on request.
+
+## 27 December 2026 · Five photos for Off the Clock
+
+Bilal approved five photos for the personal gallery. Timmy opens the roll with his face tucked into Bilal’s palm. The November gym mirror shot accompanies the recruiting story. The shared grill, red-lit gaming desk and lake portrait cover dinner with family, Expedition 33 and quiet walks. The AWS group picture stays in Community. The Instagram reels remain secondary.
+
+The mobile print uses a 4:3 frame. Timmy’s portrait is aligned to the bottom to keep his face and Bilal’s hand together. The tape sits on the left so it clears the headphones in the gym photo. On a 375 × 667 screen the last edge of the controls moved from 753 to 643 CSS pixels. On a 768 × 1024 tablet it moved from 1097 to 938. The controls stayed in place across all five selections at seven sizes from 320 to 1440 pixels wide, including keyboard selection at 1366 × 768.
+
+The local release loads Timmy and five thumbnails when the gallery comes into view, about 260 kB in total. The other full photos load on selection. The ten WebP files contain no EXIF or XMP. The original JPEGs stay outside the project.
